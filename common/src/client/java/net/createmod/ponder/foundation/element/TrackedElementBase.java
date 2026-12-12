@@ -1,0 +1,58 @@
+package net.createmod.ponder.foundation.element;
+
+import java.lang.ref.WeakReference;
+import java.util.function.Consumer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.createmod.ponder.api.element.TrackedElement;
+import net.createmod.ponder.api.level.PonderLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.ModelManager;
+
+public abstract class TrackedElementBase<T> extends PonderElementBase implements TrackedElement<T> {
+
+	private final WeakReference<T> reference;
+
+	public TrackedElementBase(T wrapped) {
+		reference = new WeakReference<>(wrapped);
+	}
+
+	@Override
+	public void ifPresent(Consumer<T> func) {
+		T resolved = reference.get();
+		if (resolved == null) {
+			return;
+		}
+		func.accept(resolved);
+	}
+
+	@Override
+	public void renderFirst(
+		BlockEntityRenderDispatcher blockEntityRenderDispatcher,
+		ModelManager modelManager,
+		PonderLevel world,
+		SubmitNodeCollector queue,
+		CameraRenderState cameraRenderState,
+		PoseStack ms,
+		float pt
+	) {
+	}
+
+	@Override
+	public void renderLast(
+		EntityRenderDispatcher entityRenderManager,
+		ItemModelResolver itemModelManager,
+		PonderLevel world,
+		SubmitNodeCollector queue,
+		CameraRenderState cameraRenderState,
+		PoseStack ms,
+		float pt
+	) {
+	}
+
+}

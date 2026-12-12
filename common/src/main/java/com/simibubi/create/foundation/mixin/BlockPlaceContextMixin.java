@@ -1,0 +1,30 @@
+package com.simibubi.create.foundation.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.simibubi.create.content.equipment.symmetryWand.SymmetryPlacementContext;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+
+@Mixin(BlockPlaceContext.class)
+public class BlockPlaceContextMixin {
+	@Shadow
+	protected boolean replaceClicked;
+
+	@Shadow
+	public BlockPos relativePos;
+
+	@Inject(method = "<init>(Lnet/minecraft/world/item/context/UseOnContext;)V", at = @At("TAIL"))
+	private void init(UseOnContext context, CallbackInfo ci) {
+		if (context instanceof SymmetryPlacementContext placementContext) {
+			replaceClicked = placementContext.replacingClickedOnBlock();
+			relativePos = placementContext.relativePos;
+		}
+	}
+}

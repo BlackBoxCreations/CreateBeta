@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "neapolitan"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "neapolitan"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredient": "minecraft:ice",
+  "processing_time": 100,
+  "results": [
+    {
+      "count": 3,
+      "id": "neapolitan:ice_cubes"
+    },
+    {
+      "chance": 0.25,
+      "count": 3,
+      "id": "neapolitan:ice_cubes"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "vampirism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vampirism"
+    }
+  ],
+  "type": "create:filling",
+  "ingredient": "vampirism:cursed_earth",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "amount": 40500,
+    "fluid": "minecraft:water"
+  },
+  "result": {
+    "id": "vampirism:cursed_grass"
+  }
+}

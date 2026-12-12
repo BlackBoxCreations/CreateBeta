@@ -1,0 +1,95 @@
+package com.simibubi.create.compat.rrv.view;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.joml.Matrix3x2f;
+
+import com.simibubi.create.compat.rrv.CreateView;
+import com.simibubi.create.compat.rrv.category.SpoutFillingCategory;
+import com.simibubi.create.content.fluids.transfer.FillingRecipe;
+import com.simibubi.create.foundation.gui.AllGuiTextures;
+import com.simibubi.create.foundation.gui.render.SpoutRenderState;
+import com.simibubi.create.infrastructure.fluids.FluidStack;
+
+import cc.cassian.rrv.api.client.RecipeScreenContext;
+import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
+import cc.cassian.rrv.common.recipe.inventory.SlotContent;
+import cc.cassian.rrv.common.recipe.item.FluidItem;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+public class SpoutFillingView extends CreateView {
+	public static final int MAX = 3;
+	public static AtomicInteger idGenerator = new AtomicInteger();
+	private final Identifier id;
+	private final SlotContent result;
+	private final SlotContent fluidIngredient;
+	private final SlotContent ingredient;
+
+	public SpoutFillingView(Identifier id, FillingRecipe recipe) {
+		this.id = id;
+		result = SlotContent.of(recipe.result());
+		fluidIngredient = createSlot(recipe.fluidIngredient());
+		ingredient = SlotContent.of(recipe.ingredient());
+	}
+
+	public SpoutFillingView(Identifier id, ItemStack result, FluidStack fluidIngredient, ItemStack ingredient) {
+		this.id = id;
+		this.result = SlotContent.of(result);
+		this.fluidIngredient = createSlot(fluidIngredient);
+		this.ingredient = SlotContent.of(ingredient);
+	}
+
+	@Override
+	public Identifier getId() {
+		return id;
+	}
+
+	@Override
+	public ReliableClientRecipeType getType() {
+		return SpoutFillingCategory.INSTANCE;
+	}
+
+	@Override
+	public List<SlotContent> getIngredients() {
+		return List.of(ingredient, fluidIngredient);
+	}
+
+	@Override
+	public List<SlotContent> getResults() {
+		return List.of(result);
+	}
+
+	@Override
+	public void addSlots(SlotPlacementDefinition builder) {
+		builder.addItemSlot(27, 49).bindSlot(ingredient).addSlotBackground(SLOT);
+		builder.addItemSlot(27, 30).bindSlot(fluidIngredient).addSlotBackground(SLOT);
+		builder.addItemSlot(132, 49).bindSlot(result).addSlotBackground(SLOT);
+	}
+
+	@Override
+	public void renderRecipe(RecipeScreenContext context) {
+		GuiGraphicsExtractor graphics = context.guiGraphics();
+		AllGuiTextures.JEI_SHADOW.render(graphics, 62, 55);
+		AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 126, 27);
+		ItemStack stack = fluidIngredient.getByIndex(fluidIngredient.index());
+		if (stack.getItem() instanceof FluidItem item) {
+			int i = idGenerator.getAndIncrement();
+			if (i >= MAX) {
+				idGenerator.set(0);
+			}
+			graphics.guiRenderState.addPicturesInPictureState(new SpoutRenderState(
+				i,
+				new Matrix3x2f(graphics.pose()),
+				item.getFluid(),
+				stack.getComponentsPatch(),
+				75,
+				-1,
+				0
+			));
+		}
+	}
+}

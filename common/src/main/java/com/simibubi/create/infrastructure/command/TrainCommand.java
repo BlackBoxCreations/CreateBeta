@@ -1,0 +1,87 @@
+package com.simibubi.create.infrastructure.command;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.trains.entity.Train;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+
+/**
+ * Removes a train or teleports to it, by id. {@code /create trains} links here from its buttons.
+ */
+public class TrainCommand {
+	static ArgumentBuilder<CommandSourceStack, ?> register() {
+		return Commands.literal("train").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.literal("remove").then(Commands.argument("train", UuidArgument.uuid())
+				.executes(ctx -> runDelete(ctx.getSource(), UuidArgument.getUuid(ctx, "train")))))
+			.then(Commands.literal("tp").then(Commands.argument("train", UuidArgument.uuid())
+				.requires(CommandSourceStack::isPlayer)
+				.executes(ctx -> runTeleport(ctx.getSource(), UuidArgument.getUuid(ctx, "train")))));
+	}
+
+	private static Component notFound(UUID id) {
+		return Component.literal("No Train with id " + id.toString().substring(0, 5) + "[...] was found");
+	}
+
+	private static int runDelete(CommandSourceStack source, UUID id) {
+		Train train = Create.RAILWAYS.trains.get(id);
+		if (train == null) {
+			source.sendFailure(notFound(id));
+			return 0;
+		}
+
+		train.invalid = true;
+		source.sendSuccess(() -> Component.literal("Train '").append(train.name).append("' removed successfully"), true);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int runTeleport(CommandSourceStack source, UUID id) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		GameType gameMode = player.gameMode();
+		if (gameMode != GameType.CREATIVE && gameMode != GameType.SPECTATOR) {
+			source.sendFailure(Component.literal("Can only teleport to train when in Creative or Spectator Mode!"));
+			return 0;
+		}
+
+		Train train = Create.RAILWAYS.trains.get(id);
+		if (train == null) {
+			source.sendFailure(notFound(id));
+			return 0;
+		}
+
+		List<ResourceKey<Level>> presentDimensions = train.getPresentDimensions();
+		if (presentDimensions.isEmpty()) {
+			source.sendFailure(Component.literal("Unable to teleport to Train. No valid location found"));
+			return 0;
+		}
+
+		ResourceKey<Level> levelKey = presentDimensions.getFirst();
+		ServerLevel level = source.getServer().getLevel(levelKey);
+		Optional<BlockPos> position = train.getPositionInDimension(levelKey);
+		if (position.isEmpty() || level == null) {
+			source.sendFailure(Component.literal("Unable to teleport to Train. No valid location found"));
+			return 0;
+		}
+
+		BlockPos pos = position.get();
+		player.teleportTo(level, pos.getX(), pos.getY() + 5, pos.getZ(), Set.of(), player.getViewYRot(0), player.getViewXRot(0), false);
+		source.sendSuccess(() -> Component.literal("Teleported to Train '").append(train.name).append("' successfully"), true);
+		return Command.SINGLE_SUCCESS;
+	}
+}

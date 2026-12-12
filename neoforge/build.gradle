@@ -1,0 +1,203 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+def common = project(':common')
+
+base {
+    archivesName = "${archives_base_name}-neoforge-${minecraft_version}"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir common.file('src/main/java')
+            srcDir common.file('src/client/java')
+            exclude 'com/simibubi/create/compat/eiv/**'
+            exclude 'com/simibubi/create/compat/eiv/**'
+            exclude 'com/simibubi/create/compat/rei/**'
+            exclude 'com/simibubi/create/compat/rrv/**'
+            exclude 'com/simibubi/create/compat/rei/**'
+            exclude 'com/simibubi/create/compat/rrv/**'
+            exclude 'com/simibubi/create/foundation/mixin/client/RrvRecipeViewScreenMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/ArchitecturyMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/CraftingViewRecipeAccessor.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/FabricEIVMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/FluidItemSpecialRendererMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ItemSlotMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/RecipeViewMenuMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/RecipeViewScreenMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ViewTypeButtonMixin.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/DualVertexConsumer.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ItemFeatureRendererMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ModelMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ModelPartMixin.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/BakedItemModelBufferer.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/ItemMeshEmitter.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/ItemChunkLayerSortedListBuilder.java'
+            exclude 'dev/engine_room/vanillin/item/ItemModels.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemDisplayVisual.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemFrameVisual.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemVisual.java'
+        }
+        resources {
+            srcDir common.file('src/main/resources')
+            srcDir common.file('src/client/resources')
+            srcDir rootProject.generatedNeoForgeResources
+            exclude 'create.classtweaker'
+            exclude '_data'
+            exclude 'interfaces.json'
+            exclude 'data/fabric/**'
+            exclude 'holdmyitems/**'
+            exclude 'legacy_copper/**'
+        }
+    }
+}
+
+neoForge {
+    version = neoforge_version
+    accessTransformers.from(rootProject.accessTransformerFile)
+    interfaceInjectionData.from(rootProject.interfaceInjectionFile)
+    validateAccessTransformers = true
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        create {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+configurations {
+    nestedCompileOnly {
+        transitive = false
+    }
+}
+
+def unpackNestedJars = tasks.register('unpackNestedJars', Sync) {
+    from(configurations.nestedCompileOnly.elements.map { files -> files.collect { zipTree(it.asFile) } }) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('nestedJars')
+}
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_version}"
+    compileOnly "dev.architectury:architectury-neoforge:${architectury_version}"
+    compileOnly "cc.cassian.rrv:reliable-recipe-viewer-neoforge:${rrv_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
+    nestedCompileOnly "maven.modrinth:sodium:${sodium_version}-neoforge"
+    compileOnly "maven.modrinth:xaeros-world-map:neoforge-${xaeroworldmap_version}"
+    nestedCompileOnly "maven.modrinth:xaeros-world-map:neoforge-${xaeroworldmap_version}"
+    compileOnly "maven.modrinth:journeymap:${journeymap_version}+neoforge"
+    nestedCompileOnly "maven.modrinth:journeymap:${journeymap_version}+neoforge"
+    compileOnly fileTree(dir: unpackNestedJars.map { it.destinationDir }, include: '*.jar').builtBy(unpackNestedJars)
+    compileOnly "maven.modrinth:iris:${iris_version}-neoforge"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    if (findProperty('with_jei') == 'true') {
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
+}
+
+processResources {
+    def props = [
+        version              : project.version,
+        mod_name             : mod_name,
+        minecraft_version_range: minecraft_version_range,
+        neoforge_version_range: neoforge_version_range,
+        neoforge_loader_version_range: neoforge_loader_version_range,
+        flywheel_version     : flywheel_version,
+        ponder_version       : ponder_version
+    ]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
+    }
+
+    def registryKeys = common.file('src/main/java/com/simibubi/create/api/registry/CreateRegistries.java')
+    def registries = (registryKeys.text =~ /register\(\s*"([^"]+)"\s*\)/).collect { it[1] }
+    if (registries.isEmpty()) {
+        throw new GradleException("No registry ids found in ${registryKeys}")
+    }
+    inputs.property('createRegistries', registries)
+    includeEmptyDirs = false
+    exclude 'resourcepacks/compat/pack.mcmeta'
+    exclude 'data/minecraft/tags/fluid/water.json'
+    eachFile { FileCopyDetails details ->
+        def segments = details.relativePath.segments
+        if (segments.length > 2 && segments[0] == 'resourcepacks' && segments[1] == 'compat') {
+            details.relativePath = new RelativePath(true, segments[2..-1] as String[])
+        }
+    }
+    eachFile { FileCopyDetails details ->
+        def segments = details.relativePath.segments
+        if (segments.length < 4 || segments[0] != 'data') {
+            return
+        }
+        int at = segments[2] == 'tags' ? 3 : 2
+        def rest = segments[at..-1].join('/')
+        if (registries.any { rest.startsWith(it + '/') }) {
+            details.relativePath = new RelativePath(true, (segments[0..<at] + ['create'] + segments[at..-1]) as String[])
+        }
+    }
+
+    filesMatching(['data/*/recipe/**/*.json', 'resourcepacks/compat/data/*/recipe/**/*.json']) { FileCopyDetails recipe ->
+        def recipePath = recipe.path
+        recipe.filter { String line ->
+            line.replaceAll(/("amount"\s*:\s*)(\d+)/) { all, key, value ->
+                long droplets = value as long
+                long mb
+                if (droplets == 27000L) {
+                    mb = 250L
+                } else if (droplets == 2700L) {
+                    mb = 25L
+                } else if (droplets % 81L == 0L) {
+                    mb = droplets.intdiv(81L)
+                } else {
+                    throw new GradleException("Fluid amount ${droplets} in ${recipePath} has no millibucket equivalent")
+                }
+                key + mb
+            }
+        }
+    }
+
+    ['holdmyitems', 'legacy_copper'].each { pack ->
+        from(common.file("src/client/resources/${pack}")) {
+            into "resourcepacks/${pack}/assets"
+            exclude 'pack.png'
+        }
+        from(common.file("src/client/resources/${pack}/pack.png")) {
+            into "resourcepacks/${pack}"
+        }
+    }
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('licenses')) {
+        into 'licenses'
+    }
+}

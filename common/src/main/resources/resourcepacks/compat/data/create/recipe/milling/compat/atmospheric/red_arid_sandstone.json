@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "atmospheric"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "atmospheric"
+    }
+  ],
+  "type": "create:milling",
+  "ingredient": "atmospheric:red_arid_sandstone",
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "atmospheric:red_arid_sand"
+    }
+  ]
+}
