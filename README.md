@@ -1,5 +1,8 @@
 # Create Beta
 
+![WORKSHOP by Attention](https://raw.githubusercontent.com/BlackBoxCreations/CreateBeta/refs/heads/main/screenshots/Attention.jpg)
+[WORKSHOP build by Attention](https://createmod.com/schematics/workshop-with-all-you-need)
+
 Create for Minecraft 26.3 and higher, on both Fabric and NeoForge.
 
 Create Beta is built on [Create Fly](https://github.com/ZurrTum/Create-Fly) and follows Create 6.0.10's behaviour,
