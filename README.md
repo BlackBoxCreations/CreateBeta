@@ -1,6 +1,6 @@
 # Create Beta
 
-![WORKSHOP by Attention](https://raw.githubusercontent.com/BlackBoxCreations/CreateBeta/refs/heads/main/screenshots/Attention.jpg)
+![WORKSHOP by Attention](screenshots/createbeta.jpg)
 [WORKSHOP build by Attention](https://createmod.com/schematics/workshop-with-all-you-need)
 
 Create for Minecraft 26.4, on both Fabric and NeoForge.
