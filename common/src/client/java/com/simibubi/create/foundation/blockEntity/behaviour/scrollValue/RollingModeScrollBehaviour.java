@@ -1,0 +1,55 @@
+package com.simibubi.create.foundation.blockEntity.behaviour.scrollValue;
+
+import com.simibubi.create.content.contraptions.actors.roller.RollerBlockEntity.RollingMode;
+import com.simibubi.create.content.contraptions.actors.roller.RollerValueBox;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.gui.AllIcons;
+import com.simibubi.create.foundation.utility.CreateLang;
+
+import net.createmod.catnip.lang.Lang;
+
+public class RollingModeScrollBehaviour extends ScrollOptionBehaviour<RollingMode> {
+	public RollingModeScrollBehaviour(
+		SmartBlockEntity be
+	) {
+		super(
+			RollingModeIcon.class,
+			RollingModeIcon::from,
+			CreateLang.translateDirect("contraptions.roller_mode"),
+			be,
+			new RollerValueBox(-3)
+		);
+	}
+
+	public enum RollingModeIcon implements INamedIconOptions {
+		TUNNEL_PAVE(AllIcons.I_ROLLER_PAVE),
+		STRAIGHT_FILL(AllIcons.I_ROLLER_FILL),
+		WIDE_FILL(AllIcons.I_ROLLER_WIDE_FILL);
+
+		private final String translationKey;
+		private final AllIcons icon;
+
+		RollingModeIcon(AllIcons icon) {
+			this.icon = icon;
+			translationKey = "create.contraptions.roller_mode." + Lang.asId(name());
+		}
+
+		public static RollingModeIcon from(RollingMode mode) {
+			return switch (mode) {
+				case TUNNEL_PAVE -> TUNNEL_PAVE;
+				case STRAIGHT_FILL -> STRAIGHT_FILL;
+				case WIDE_FILL -> WIDE_FILL;
+			};
+		}
+
+		@Override
+		public AllIcons getIcon() {
+			return icon;
+		}
+
+		@Override
+		public String getTranslationKey() {
+			return translationKey;
+		}
+	}
+}

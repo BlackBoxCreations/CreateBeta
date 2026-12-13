@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:ores/tin"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/tin"
+      }
+    }
+  ],
+  "type": "create:crushing",
+  "ingredient": "#c:ores/tin",
+  "processing_time": 400,
+  "results": [
+    {
+      "id": "create:crushed_raw_tin"
+    },
+    {
+      "chance": 0.75,
+      "id": "create:crushed_raw_tin"
+    },
+    {
+      "chance": 0.75,
+      "id": "create:experience_nugget"
+    }
+  ]
+}

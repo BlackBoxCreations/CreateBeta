@@ -1,0 +1,148 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+def common = project(':common')
+
+base {
+    archivesName = "${archives_base_name}-fabric-${minecraft_version}"
+}
+
+loom {
+    accessWidenerPath = common.file('src/main/resources/create.classtweaker')
+    mods {
+        create {
+            sourceSet sourceSets.main
+        }
+    }
+    runs {
+        client {
+            client()
+            runDir 'runs/client'
+        }
+        server {
+            server()
+            runDir 'runs/server'
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir common.file('src/main/java')
+            srcDir common.file('src/client/java')
+            srcDir 'src/client/java'
+            exclude 'com/simibubi/create/compat/eiv/**'
+            exclude 'com/simibubi/create/foundation/mixin/ArchitecturyMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/CraftingViewRecipeAccessor.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/FabricEIVMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/FluidItemSpecialRendererMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ItemSlotMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/RecipeViewMenuMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/RecipeViewScreenMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ViewTypeButtonMixin.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/DualVertexConsumer.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ItemFeatureRendererMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ModelMixin.java'
+            exclude 'com/simibubi/create/foundation/mixin/client/ModelPartMixin.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/BakedItemModelBufferer.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/ItemMeshEmitter.java'
+            exclude 'dev/engine_room/flywheel/lib/model/baked/ItemChunkLayerSortedListBuilder.java'
+            exclude 'dev/engine_room/vanillin/item/ItemModels.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemDisplayVisual.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemFrameVisual.java'
+            exclude 'dev/engine_room/vanillin/visuals/ItemVisual.java'
+        }
+        resources {
+            srcDir common.file('src/main/resources')
+            srcDir common.file('src/client/resources')
+            srcDir 'src/client/resources'
+        }
+    }
+}
+
+configurations {
+    mapModsCompile {
+        canBeResolved = true
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+def unpackNestedJars = tasks.register('unpackNestedJars', Sync) {
+    from(configurations.mapModsCompile.elements.map { files -> files.collect { zipTree(it.asFile) } }) {
+        include 'META-INF/jars/*.jar'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('nestedJars')
+}
+
+sourceSets.main.compileClasspath += configurations.mapModsCompile
+sourceSets.main.compileClasspath += files(fileTree(dir: unpackNestedJars.map { it.destinationDir }, include: '*.jar').builtBy(unpackNestedJars))
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    ['fabric-api-base', 'fabric-networking-api-v1'].each {
+        implementation fabricApi.module(it, fabric_version)
+        include fabricApi.module(it, fabric_version)
+    }
+    if (compile_only_fabric_api == 'true') {
+        compileOnly fabricApi.module('fabric-transfer-api-v1', fabric_version)
+        compileOnly fabricApi.module('fabric-events-interaction-v0', fabric_version)
+        compileOnly fabricApi.module('fabric-recipe-api-v1', fabric_version)
+        compileOnly fabricApi.module('fabric-resource-loader-v1', fabric_version)
+        compileOnly fabricApi.module('fabric-block-api-v1', fabric_version)
+        compileOnly fabricApi.module('fabric-registry-sync-v0', fabric_version)
+        compileOnly fabricApi.module('fabric-renderer-api-v1', fabric_version)
+        compileOnly fabricApi.module('fabric-model-loading-api-v1', fabric_version)
+    } else {
+        implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    }
+    compileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${rei_version}"
+    compileOnly "me.shedaniel.cloth:cloth-config-fabric:${cloth_version}"
+    compileOnly "dev.architectury:architectury-fabric:${architectury_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    if (findProperty('with_jei') == 'true') {
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    }
+    compileOnly "cc.cassian.rrv:reliable-recipe-viewer-fabric:${rrv_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric:${cct_version}"
+    compileOnly "eu.pb4:trinkets:${trinkets_version}"
+    compileOnly "maven.modrinth:sodium:${sodium_version}-fabric"
+    compileOnly "maven.modrinth:iris:${iris_version}-fabric"
+    mapModsCompile "maven.modrinth:xaeros-world-map:fabric-${xaeroworldmap_version}"
+    mapModsCompile "maven.modrinth:journeymap:${journeymap_version}+fabric"
+}
+
+processResources {
+    def version = project.version
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') {
+        expand 'version': version
+    }
+    exclude '_data'
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('licenses')) {
+        into 'licenses'
+    }
+}
+
+tasks.named('sourcesJar', Jar) {
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('licenses')) {
+        into 'licenses'
+    }
+    exclude '_data'
+    exclude 'assets'
+    exclude 'data'
+}

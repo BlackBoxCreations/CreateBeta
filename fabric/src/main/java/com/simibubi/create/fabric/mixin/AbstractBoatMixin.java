@@ -1,0 +1,31 @@
+package com.simibubi.create.fabric.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.simibubi.create.foundation.block.SlipperinessControlBlock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+
+@Mixin(AbstractBoat.class)
+public abstract class AbstractBoatMixin extends Entity {
+	public AbstractBoatMixin(EntityType<?> type, Level world) {
+		super(type, world);
+	}
+
+	@WrapOperation(method = "getGroundFriction()F", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
+	private float getSlipperiness(Block block, Operation<Float> original, @Local BlockPos.MutableBlockPos blockPos) {
+		if (block instanceof SlipperinessControlBlock controlBlock) {
+			return controlBlock.getSlipperiness(level(), blockPos);
+		}
+		return original.call(block);
+	}
+}

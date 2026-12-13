@@ -1,0 +1,32 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:storage_blocks/raw_aluminum"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/raw_aluminum"
+      }
+    }
+  ],
+  "type": "create:crushing",
+  "ingredient": "#c:storage_blocks/raw_aluminum",
+  "processing_time": 400,
+  "results": [
+    {
+      "count": 9,
+      "id": "create:crushed_raw_aluminum"
+    },
+    {
+      "chance": 0.75,
+      "count": 9,
+      "id": "create:experience_nugget"
+    }
+  ]
+}

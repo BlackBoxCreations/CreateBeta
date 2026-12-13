@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:raw_materials/nickel"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/nickel"
+      }
+    }
+  ],
+  "type": "create:crushing",
+  "ingredient": "#c:raw_materials/nickel",
+  "processing_time": 400,
+  "results": [
+    {
+      "id": "create:crushed_raw_nickel"
+    },
+    {
+      "chance": 0.75,
+      "id": "create:experience_nugget"
+    }
+  ]
+}

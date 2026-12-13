@@ -1,0 +1,51 @@
+{
+  "required": true,
+  "package": "com.simibubi.create.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.simibubi.create.fabric.mixin.FabricMixinPlugin",
+  "mixins": [
+    "PlayerListMixin",
+    "ServerPlayerMixin",
+    "ServerLevelMixin",
+    "EntityCallbacksMixin",
+    "PersistentEntitySectionManagerMixin",
+    "AbstractBoatMixin",
+    "BlockItemMixin",
+    "BottleItemMixin",
+    "BlockTransformerMixin",
+    "BlocksMixin",
+    "BuiltInPackSourceMixin",
+    "BuiltInRegistriesMixin",
+    "CommandsMixin",
+    "MappedRegistryMixin",
+    "ProjectileMixin",
+    "DefaultAttributesMixin",
+    "EnchantedCountIncreaseFunctionMixin",
+    "EntityDataSerializersMixin",
+    "EntityMixin",
+    "ExperienceOrbMixin",
+    "ExplosionDamageCalculatorMixin",
+    "FluidsMixin",
+    "HoneycombItemMixin",
+    "ItemEntityMixin",
+    "ItemStackMixin",
+    "LeashableMixin",
+    "LevelChunkMixin",
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "PersistentEntitySectionManagerCallbackMixin",
+    "RegistryDataLoaderMixin",
+    "ReloadableServerResourcesMixin",
+    "ServerPlayerGameModeMixin",
+    "SignalGetterMixin",
+    "StructureTemplateMixin",
+    "WeatheringCopperMixin"
+  ],
+  "injectors": {
+    "maxShiftBy": 2,
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0-beta.1"
+  }
+}

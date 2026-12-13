@@ -1,0 +1,67 @@
+import com.simibubi.create.gradle.ClassTweakerConverter
+
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+def classTweaker = file('common/src/main/resources/create.classtweaker')
+def generated = layout.buildDirectory.dir('generated/neoforge').get().asFile
+ext.accessTransformerFile = new File(generated, 'META-INF/accesstransformer.cfg')
+ext.interfaceInjectionFile = new File(generated, 'interfaces.json')
+ext.generatedNeoForgeResources = generated
+ClassTweakerConverter.generate(classTweaker, file('neoforge/accesstransformer-overrides.cfg'), accessTransformerFile, interfaceInjectionFile, [
+    'net.minecraft.client.renderer.SpriteCoordinateExpander delegate'
+] as Set)
+
+subprojects {
+    apply plugin: 'java-library'
+
+    version = "${mod_version}-${mod_build}"
+    group = maven_group
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = java_version as int
+    }
+
+    repositories {
+        def addGroup = { String url, String... groups ->
+            exclusiveContent {
+                forRepository {
+                    maven {
+                        it.url = url
+                    }
+                }
+                filter {
+                    groups.each {
+                        includeGroup it
+                    }
+                }
+            }
+        }
+        addGroup('https://maven.blamejared.com', 'mezz.jei', 'net.mezzdev.config')
+        addGroup('https://maven.shedaniel.me', 'me.shedaniel', 'me.shedaniel.cloth', 'dev.architectury')
+        addGroup('https://maven.cassian.cc', 'cc.cassian.rrv')
+        addGroup('https://maven.squiddev.cc', 'cc.tweaked')
+        addGroup('https://maven.nucleoid.xyz/releases', 'eu.pb4')
+        addGroup('https://api.modrinth.com/maven', 'maven.modrinth')
+        addGroup('https://maven.theillusivec4.top', 'top.theillusivec4.curios')
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Sponge'
+                    url = 'https://repo.spongepowered.org/repository/maven-public'
+                }
+            }
+            filter {
+                includeGroupAndSubgroups('org.spongepowered')
+            }
+        }
+        mavenCentral()
+    }
+}

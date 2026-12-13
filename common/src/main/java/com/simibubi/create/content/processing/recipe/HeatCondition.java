@@ -1,0 +1,62 @@
+package com.simibubi.create.content.processing.recipe;
+
+import java.util.Locale;
+
+import com.mojang.serialization.Codec;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.foundation.codec.EnumCodecs;
+
+import io.netty.buffer.ByteBuf;
+import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.StringRepresentable;
+
+public enum HeatCondition implements StringRepresentable {
+
+	NONE(0xffffffff), HEATED(0xFFE88300), SUPERHEATED(0xFF5C93E8);
+
+	private final int color;
+
+	public static final Codec<HeatCondition> CODEC = EnumCodecs.caseInsensitive(HeatCondition::values);
+	public static final StreamCodec<ByteBuf, HeatCondition> PACKET_CODEC = CatnipStreamCodecBuilders.ofEnum(
+		HeatCondition.class);
+
+	HeatCondition(int color) {
+		this.color = color;
+	}
+
+	public boolean testBlazeBurner(HeatLevel level) {
+		if (this == SUPERHEATED) {
+			return level == HeatLevel.SEETHING;
+		}
+		if (this == HEATED) {
+			return level != HeatLevel.NONE && level != HeatLevel.SMOULDERING;
+		}
+		return true;
+	}
+
+	public HeatLevel visualizeAsBlazeBurner() {
+		if (this == SUPERHEATED) {
+			return HeatLevel.SEETHING;
+		}
+		if (this == HEATED) {
+			return HeatLevel.KINDLED;
+		}
+		return HeatLevel.NONE;
+	}
+
+	@Override
+	public String getSerializedName() {
+		return name().toLowerCase(Locale.ROOT);
+	}
+
+	public String getTranslationKey() {
+		return "recipe.heat_requirement." + getSerializedName();
+	}
+
+	public int getColor() {
+		return color;
+	}
+
+
+}

@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "com.simibubi.create.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.simibubi.create.fabric.mixin.FabricClientMixinPlugin",
+  "client": [
+    "ClientLevelMixin",
+    "ClientPackSourceMixin",
+    "ClientPacketListenerMixin",
+    "CuboidModelMixin",
+    "EntityFluidInteractionMixin",
+    "GuiRendererMixin",
+    "HudMixin",
+    "KeyboardHandlerMixin",
+    "LevelEventHandlerMixin",
+    "LightCoordsUtilMixin",
+    "MinecraftMixin",
+    "ModelManagerMixin",
+    "MouseHandlerMixin",
+    "MultiPlayerGameModeMixin",
+    "PlayerMixin",
+    "WorldOpenFlowsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "create",
+  "provides": ["flywheel", "vanillin", "ponder"],
+  "version": "${version}",
+  "name": "Create Beta",
+  "description": "Create for Fabric and NeoForge on Minecraft 26.3, built on Create Fly.",
+  "authors": [
+    "ZurrTum",
+    "BlackBoxCreations"
+  ],
+  "contact": {
+    "homepage": "https://github.com/BlackBoxCreations/CreateBeta",
+    "sources": "https://github.com/BlackBoxCreations/CreateBeta",
+    "issues": "https://github.com/BlackBoxCreations/CreateBeta/issues"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/pack.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.simibubi.create.fabric.CreateFabric"
+    ],
+    "client": [
+      "com.simibubi.create.fabric.CreateFabricClient"
+    ],
+    "create_plugin": [
+      "com.simibubi.create.AllEarlyRegistries"
+    ],
+    "jei_mod_plugin": [
+      "com.simibubi.create.compat.jei.JeiClientPlugin"
+    ],
+    "rrv": [
+      "com.simibubi.create.compat.rrv.RrvCommonPlugin"
+    ],
+    "rrv_client": [
+      "com.simibubi.create.compat.rrv.RrvClientPlugin"
+    ],
+    "rei_client": [
+      "com.simibubi.create.compat.rei.ReiClientPlugin"
+    ],
+    "rei_common": [
+      "com.simibubi.create.compat.rei.ReiCommonPlugin"
+    ],
+    "journeymap": [
+      "com.simibubi.create.compat.trainmap.JourneyTrainMap"
+    ]
+  },
+  "accessWidener": "create.classtweaker",
+  "mixins": [
+    "create.mixins.json",
+    "create.fabric.mixins.json",
+    {
+      "config": "create.client.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "create.fabric.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": ">=26.3- <26.4-",
+    "java": ">=25"
+  },
+  "breaks": {
+    "rrv": "<9.0.1"
+  },
+  "contributors": [
+    "Creators of Create",
+    "Engine Room"
+  ]
+}
