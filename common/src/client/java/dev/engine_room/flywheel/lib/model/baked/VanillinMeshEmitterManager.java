@@ -19,6 +19,7 @@ public class VanillinMeshEmitterManager extends MeshEmitterManager<MeshEmitter> 
 	protected @UnknownNullability FluidBufferBuilder fluidBufferBuilder;
 	protected boolean useAo;
 	protected @Nullable Object cache;
+	protected final QuadWriter quadWriter = new QuadWriter();
 
 	VanillinMeshEmitterManager() {
 		super(MeshEmitter::new);
@@ -50,7 +51,7 @@ public class VanillinMeshEmitterManager extends MeshEmitterManager<MeshEmitter> 
 		MaterialInfo info = quad.materialInfo();
 		VertexConsumer buffer = getBuffer(info.layer(), info.shadeDirectionOverride(), useAo);
 		if (buffer != null) {
-			buffer.putBlockBakedQuad(x, y, z, quad, instance);
+			quadWriter.putBlockQuad(buffer, x, y, z, quad, instance);
 		}
 	}
 
@@ -59,12 +60,20 @@ public class VanillinMeshEmitterManager extends MeshEmitterManager<MeshEmitter> 
 	}
 
 	@Override
-	public VertexConsumer getBuilder(ChunkSectionLayer layer) {
+	public void put(
+		ChunkSectionLayer layer,
+		float x,
+		float y,
+		float z,
+		BakedQuad quad,
+		int tintColor,
+		int brightness,
+		int lightCoords
+	) {
 		BufferBuilder buffer = getFluidBuffer(layer);
 		if (buffer != null) {
-			return fluidBufferBuilder.wrap(buffer);
+			QuadWriter.putFluidQuad(fluidBufferBuilder.wrap(buffer), x, y, z, quad, tintColor, brightness, lightCoords);
 		}
-		return EmptyVertexConsumer.INSTANCE;
 	}
 
 	protected static class FluidBufferBuilder extends AbstractMeshBuffer {

@@ -77,7 +77,6 @@ import com.simibubi.create.foundation.registry.entry.ItemEntry;
 
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -2325,18 +2324,12 @@ public class AllItems {
 			.component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
 			.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
 			.repairable(AllToolMaterials.CARDBOARD.repairItems())
-			.enchantable(AllToolMaterials.CARDBOARD.enchantmentValue()).component(
-				DataComponents.TOOL, new Tool(
+			.enchantable(AllToolMaterials.CARDBOARD.enchantmentValue()).delayedComponent(
+				DataComponents.TOOL, context -> new Tool(
 					List.of(
 						Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
-						Rule.overrideSpeed(
-							BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
-								.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE
-						),
-						Rule.overrideSpeed(
-							BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
-								.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F
-						)
+						Rule.overrideSpeed(context.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
+						Rule.overrideSpeed(context.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)
 					), 1.0F, 2, false
 				)
 			).attributes(ItemAttributeModifiers.builder().add(

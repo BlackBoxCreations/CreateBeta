@@ -13,7 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CurvedTrackDestroyPacket extends BlockEntityConfigurationPacket<TrackBlockEntity> {
@@ -95,19 +95,15 @@ public class CurvedTrackDestroyPacket extends BlockEntityConfigurationPacket<Tra
 		}
 
 		bezierConnection.spawnDestroyParticles(world);
-		SoundType soundtype = blockState.getSoundType();
-		if (soundtype == null) {
-			return;
-		}
-
-		world.playSound(
+		BlockSoundSet soundtype = blockState.getSounds(world);
+		soundtype.breakSound().ifPresent(sound -> world.playSound(
 			null,
 			this.soundSource(),
-			soundtype.getBreakSound(),
+			sound,
 			SoundSource.BLOCKS,
-			(soundtype.getVolume() + 1.0F) / 2.0F,
-			soundtype.getPitch() * 0.8F
-		);
+			(soundtype.volume() + 1.0F) / 2.0F,
+			soundtype.pitch() * 0.8F
+		));
 	}
 
 	@Override

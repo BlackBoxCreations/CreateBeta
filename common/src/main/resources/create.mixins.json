@@ -22,7 +22,6 @@
     "DiodeBlockMixin",
     "DirectionAxisMixin",
     "DirectionMixin",
-    "DispenserBlockAccessor",
     "EnchantingTableBlockMixin",
     "EntityMixin",
     "EntityTypeMixin",

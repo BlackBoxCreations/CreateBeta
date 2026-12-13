@@ -15,7 +15,6 @@ import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -216,7 +215,7 @@ public class PipeConnection {
 			particleSplashNextTick = false;
 		}
 
-		float flowSpeed = 1 / 32.0f + Mth.clamp(pressure.get(flow.inbound) / 128.0f, 0, 1) * 31 / 32.0f;
+		float flowSpeed = 1 / 32.0f + Math.clamp(pressure.get(flow.inbound) / 128.0f, 0, 1) * 31 / 32.0f;
 		flow.progress.setValue(Math.min(flow.progress.getValue() + flowSpeed, 1));
 		if (flow.progress.getValue() >= 1) {
 			flow.complete = true;

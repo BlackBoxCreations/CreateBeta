@@ -15,9 +15,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL11;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllClientHandle;
 import com.simibubi.create.AllHandleClient;
@@ -208,7 +207,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -859,8 +857,9 @@ public class AllHandleClient extends AllClientHandle {
 	public void buildDebugInfo() {
 		DebugInfoSection.builder("Graphics").put("Flywheel Version", DebugInformation.getVersionOfMod(Flywheel.MOD_ID))
 			.put("Flywheel Backend", () -> Backend.REGISTRY.getIdOrThrow(BackendManager.currentBackend()).toString())
-			.put("OpenGL Renderer", GlStateManager._getString(GL11.GL_RENDERER))
-			.put("OpenGL Version", GlStateManager._getString(GL11.GL_VERSION)).put(
+			.put("Graphics Backend", () -> RenderSystem.getDevice().getDeviceInfo().backendName())
+			.put("Graphics Device", () -> RenderSystem.getDevice().getDeviceInfo().name())
+			.put("Graphics Driver", () -> RenderSystem.getDevice().getDeviceInfo().driverInfo()).put(
 				"Transparency",
 				() -> Minecraft.getInstance().options.improvedTransparency().get() ? "shader" : "regular"
 			).buildTo(DebugInformation::registerClientInfo);
@@ -1066,7 +1065,7 @@ public class AllHandleClient extends AllClientHandle {
 		if (totalUnits == 0) {
 			return;
 		}
-		float fluidLevel = Mth.clamp(totalUnits / (2 * FluidUnits.BUCKET), 0, 1);
+		float fluidLevel = Math.clamp(totalUnits / (2 * FluidUnits.BUCKET), 0, 1);
 		float rim = 2 / 16.0f;
 		float space = 12 / 16.0f;
 		BlockPos pos = blockEntity.getBlockPos();

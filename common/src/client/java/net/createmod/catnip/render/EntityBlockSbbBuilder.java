@@ -15,6 +15,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.engine_room.flywheel.lib.model.baked.AbstractMeshBuffer;
 import dev.engine_room.flywheel.lib.model.baked.BufferEmitter;
 import dev.engine_room.flywheel.lib.model.baked.BufferEmitterOutput;
+import dev.engine_room.flywheel.lib.model.baked.QuadWriter;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
@@ -27,6 +28,7 @@ public class EntityBlockSbbBuilder implements BufferEmitter {
 	protected final DirectionTemplateMeshBuffer[] directionBuffers;
 	protected Vector3f normal;
 	private @Nullable Object cache;
+	private final QuadWriter quadWriter = new QuadWriter();
 
 	public EntityBlockSbbBuilder() {
 		buffers = new TemplateMeshBuffer[]{
@@ -86,7 +88,7 @@ public class EntityBlockSbbBuilder implements BufferEmitter {
 	@Override
 	public void put(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
 		MaterialInfo info = quad.materialInfo();
-		getBuffer(info.shadeDirectionOverride(), info.layer()).putBlockBakedQuad(x, y, z, quad, instance);
+		quadWriter.putBlockQuad(getBuffer(info.shadeDirectionOverride(), info.layer()), x, y, z, quad, instance);
 	}
 
 	public SuperByteBuffer build() {

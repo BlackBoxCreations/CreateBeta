@@ -73,7 +73,7 @@ public class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlock
 		boolean isLeft = state.blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT;
 		float value = be.animation.getValue(tickProgress);
 		Vec3i facingVec = facing.getUnitVec3i();
-		float scale = Mth.clamp(value * 10, 0, 1) * 0.03125f;
+		float scale = Math.clamp(value * 10, 0, 1) * 0.03125f;
 		SlidingDoorBlock block = (SlidingDoorBlock) state.blockState.getBlock();
 		if (block.isFoldingDoor()) {
 			CardinalLighting cardinalLighting = SmartBlockEntityRenderer.getCardinalLighting(level);

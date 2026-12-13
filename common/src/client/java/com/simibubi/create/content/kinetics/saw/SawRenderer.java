@@ -213,8 +213,8 @@ public class SawRenderer implements BlockEntityRenderer<SawBlockEntity, SawRende
 			float duration = inventory.recipeDuration;
 			if (duration != 0) {
 				offset = inventory.remainingTime / duration;
-				float processingSpeed = Mth.clamp(Math.abs(speed) / 32, 1, 128);
-				offset = Mth.clamp(offset + (-partialTicks + 0.5f) * processingSpeed / duration, 0.125f, 1.0f);
+				float processingSpeed = Math.clamp(Math.abs(speed) / 32, 1, 128);
+				offset = Math.clamp(offset + (-partialTicks + 0.5f) * processingSpeed / duration, 0.125f, 1.0f);
 				if (!inventory.appliedRecipe) {
 					offset += 1;
 				}

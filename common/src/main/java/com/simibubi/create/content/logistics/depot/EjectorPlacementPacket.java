@@ -12,7 +12,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -41,7 +40,7 @@ public record EjectorPlacementPacket(int h, int v, BlockPos pos,
 		BlockState state = world.getBlockState(pos);
 		if (blockEntity instanceof EjectorBlockEntity ejector) {
 			int maxDistance = AllConfigs.server().kinetics.maxEjectorDistance.get();
-			ejector.setTarget(Math.min(this.h(), maxDistance), Mth.clamp(this.v(), -maxDistance, maxDistance));
+			ejector.setTarget(Math.min(this.h(), maxDistance), Math.clamp(this.v(), -maxDistance, maxDistance));
 		}
 		if (AllBlocks.WEIGHTED_EJECTOR.has(state)) {
 			world.setBlockAndUpdate(pos, state.setValue(EjectorBlock.HORIZONTAL_FACING, this.facing()));

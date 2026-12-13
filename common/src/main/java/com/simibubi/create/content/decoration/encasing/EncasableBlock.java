@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -51,14 +51,14 @@ public interface EncasableBlock {
 
 	default void playEncaseSound(Level level, BlockPos pos) {
 		BlockState newState = level.getBlockState(pos);
-		SoundType soundType = newState.getSoundType();
-		level.playSound(
+		BlockSoundSet soundType = newState.getSounds(level);
+		soundType.placeSound().ifPresent(sound -> level.playSound(
 			null,
 			pos,
-			soundType.getPlaceSound(),
+			sound,
 			SoundSource.BLOCKS,
-			(soundType.getVolume() + 1.0F) / 2.0F,
-			soundType.getPitch() * 0.8F
-		);
+			(soundType.volume() + 1.0F) / 2.0F,
+			soundType.pitch() * 0.8F
+		));
 	}
 }

@@ -69,7 +69,7 @@ public class ManualApplicationHelper {
 			return null;
 		}
 
-		level.playSound(null, pos, SoundEvents.COPPER_BREAK, SoundSource.PLAYERS, 1, 1.45f);
+		level.playSound(null, pos, SoundEvents.COPPER.breakSound().orElseThrow(), SoundSource.PLAYERS, 1, 1.45f);
 		ManualApplicationRecipe recipe = foundRecipe.get().value();
 		level.destroyBlock(pos, false);
 

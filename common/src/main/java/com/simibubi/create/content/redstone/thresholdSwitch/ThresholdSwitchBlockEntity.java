@@ -28,7 +28,6 @@ import com.simibubi.create.infrastructure.items.ItemInventory;
 
 import net.createmod.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -230,7 +229,7 @@ public class ThresholdSwitchBlockEntity extends SmartBlockEntity implements Clea
 			return;
 		}
 
-		currentLevel = Mth.clamp(currentLevel, currentMinLevel, currentMaxLevel);
+		currentLevel = Math.clamp(currentLevel, currentMinLevel, currentMaxLevel);
 		changed = currentLevel != prevLevel;
 
 		boolean previouslyPowered = redstoneState;

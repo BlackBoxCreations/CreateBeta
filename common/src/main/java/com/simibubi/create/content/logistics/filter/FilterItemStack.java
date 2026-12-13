@@ -90,7 +90,7 @@ public class FilterItemStack {
 			return false;
 		}
 		if (!matchNBT) {
-			return filterFluidStack.getFluid().isSame(stack.getFluid());
+			return filterFluidStack.getFluid() == stack.getFluid();
 		}
 		return FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(filterFluidStack, stack);
 	}

@@ -15,13 +15,12 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayCondition> {
 	@Override
@@ -62,7 +61,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
 	private Identifier getClockTextureId(TimeOfDayCondition input) {
 		int displayHr = (input.intData("Hour") + 12) % 24;
 		float progress = (displayHr * 60.0f + input.intData("Minute")) / (24 * 60);
-		return Identifier.withDefaultNamespace("textures/item/clock_" + twoDigits(Mth.clamp(
+		return Identifier.withDefaultNamespace("textures/item/clock_" + twoDigits(Math.clamp(
 			(int) (progress * 64),
 			0,
 			63
@@ -71,7 +70,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
 
 	@Override
 	public boolean renderSpecialIcon(TimeOfDayCondition input, GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, getClockTextureId(input), x, y, 0, 0, 16, 16, 16, 16);
+		graphics.blit(GuiPipeline.TEXTURED, getClockTextureId(input), x, y, 0, 0, 16, 16, 16, 16);
 		return true;
 	}
 
@@ -93,7 +92,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
 			18, 16, (i, l) -> {
 				i.withRange(0, 60);
 				minuteInput.setValue(i);
-				l.visible = false;
+				l.setVisible(false);
 			}, "Minute"
 		);
 

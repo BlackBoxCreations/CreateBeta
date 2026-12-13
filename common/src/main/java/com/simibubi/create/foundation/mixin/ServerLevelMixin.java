@@ -31,8 +31,6 @@ public abstract class ServerLevelMixin extends Level {
 		RegistryAccess registryManager,
 		Holder<DimensionType> dimensionEntry,
 		boolean isClient,
-		boolean debugWorld,
-		long seed,
 		int maxChainedNeighborUpdates
 	) {
 		super(
@@ -41,8 +39,6 @@ public abstract class ServerLevelMixin extends Level {
 			registryManager,
 			dimensionEntry,
 			isClient,
-			debugWorld,
-			seed,
 			maxChainedNeighborUpdates
 		);
 	}

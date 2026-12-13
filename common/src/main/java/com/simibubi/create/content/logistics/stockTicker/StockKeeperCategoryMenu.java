@@ -56,7 +56,7 @@ public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 
 	class InactiveSlot extends Slot {
 		public InactiveSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, playerSection(index));
 		}
 
 		@Override
@@ -67,7 +67,7 @@ public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 
 	class InactiveItemHandlerSlot extends Slot {
 		public InactiveItemHandlerSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Slot.Section.CONTAINER);
 		}
 
 		@Override

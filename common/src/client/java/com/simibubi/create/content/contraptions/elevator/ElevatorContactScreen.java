@@ -167,7 +167,7 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
 			shortNameInput.setCursorPosition(length);
 		}
 
-		if (shortNameInput.isHoveredOrFocused()) {
+		if (shortNameInput.isHighlighted()) {
 			longNameInput.mouseClicked(
 				new MouseButtonEvent(
 					0,

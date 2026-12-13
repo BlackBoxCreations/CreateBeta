@@ -112,7 +112,6 @@ public class ChainConveyorVisual extends SingleAxisRotatingVisual<ChainConveyorB
 		rigging.discardExtra();
 	}
 
-
 	private void setupBoxVisual(ChainConveyorBlockEntity be, ChainConveyorPackage box, float partialTicks) {
 		if (box.worldPosition == null) {
 			return;
@@ -156,8 +155,8 @@ public class ChainConveyorVisual extends SingleAxisRotatingVisual<ChainConveyorB
 		Vec3 dangleDiff = VecHelper.rotate(targetPosition.add(0, 0.5, 0).subtract(position), -yaw, Direction.Axis.Y);
 		float zRot = Mth.wrapDegrees((float) Mth.atan2(-dangleDiff.x, dangleDiff.y) * Mth.RAD_TO_DEG) / 2;
 		float xRot = Mth.wrapDegrees((float) Mth.atan2(dangleDiff.z, dangleDiff.y) * Mth.RAD_TO_DEG) / 2;
-		zRot = Mth.clamp(zRot, -25, 25);
-		xRot = Mth.clamp(xRot, -25, 25);
+		zRot = Math.clamp(zRot, -25, 25);
+		xRot = Math.clamp(xRot, -25, 25);
 
 		for (TransformedInstance buf : new TransformedInstance[]{rigBuffer, boxBuffer}) {
 			buf.setIdentityTransform();

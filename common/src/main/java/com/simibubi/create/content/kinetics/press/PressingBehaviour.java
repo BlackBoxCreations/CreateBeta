@@ -2,6 +2,7 @@ package com.simibubi.create.content.kinetics.press;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
@@ -23,11 +24,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 public class PressingBehaviour extends BeltProcessingBehaviour {
 
@@ -105,9 +106,9 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		int runningTicks = Math.abs(this.runningTicks);
 		float ticks = Mth.lerp(partialTicks, prevRunningTicks, runningTicks);
 		if (runningTicks < CYCLE * 2 / 3) {
-			return (float) Mth.clamp(Math.pow(ticks / CYCLE * 2, 3), 0, 1);
+			return (float) Math.clamp(Math.pow(ticks / CYCLE * 2, 3), 0, 1);
 		}
-		return Mth.clamp((CYCLE - ticks) / CYCLE * 3, 0, 1);
+		return Math.clamp((CYCLE - ticks) / CYCLE * 3, 0, 1);
 	}
 
 	public void start(Mode mode) {
@@ -185,7 +186,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 				applyOnBasin();
 			}
 
-			if (level.getBlockState(worldPosition.below(2)).getSoundType() == SoundType.WOOL) {
+			if (level.getBlockState(worldPosition.below(2)).getSounds().equals(Optional.of(BlockSoundSets.WOOL))) {
 				AllSoundEvents.MECHANICAL_PRESS_ACTIVATION_ON_BELT.playOnServer(level, worldPosition);
 			} else {
 				AllSoundEvents.MECHANICAL_PRESS_ACTIVATION.playOnServer(
@@ -266,7 +267,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		if (speed == 0) {
 			return 0;
 		}
-		return (int) Mth.lerp(Mth.clamp(Math.abs(speed) / 512.0f, 0, 1), 1, 60);
+		return (int) Mth.lerp(Math.clamp(Math.abs(speed) / 512.0f, 0, 1), 1, 60);
 	}
 
 	protected void spawnParticles() {

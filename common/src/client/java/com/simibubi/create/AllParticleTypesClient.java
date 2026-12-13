@@ -11,21 +11,30 @@ import com.simibubi.create.foundation.particle.AirParticle;
 import com.simibubi.create.infrastructure.particle.BasicParticleFactory;
 import com.simibubi.create.infrastructure.particle.FluidParticle;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.core.WritableRegistry;
 
 public class AllParticleTypesClient {
-	public static void register(ParticleResources particle) {
-		particle.register(ROTATION_INDICATOR, RotationIndicatorParticle.Factory::new);
-		particle.register(AIR_FLOW, AirFlowParticle.Factory::new);
-		particle.register(AIR, AirParticle.Factory::new);
-		particle.register(STEAM_JET, SteamJetParticle.Factory::new);
-		particle.register(CUBE, new CubeParticle.Factory());
-		particle.register(FLUID_PARTICLE, new FluidParticle.Factory());
-		particle.register(BASIN_FLUID, new BasinFluidParticle.Factory());
-		particle.register(WIFI, BasicParticleFactory::wifi);
-		particle.register(SOUL, BasicParticleFactory::soul);
-		particle.register(SOUL_BASE, BasicParticleFactory::soulBase);
-		particle.register(SOUL_PERIMETER, BasicParticleFactory::soul);
-		particle.register(SOUL_EXPANDING_PERIMETER, BasicParticleFactory::soul);
+	/**
+	 * Adds Create's particle providers to the client registry. Goes through vanilla's own helper so sprite based
+	 * particles get their sprite sets loaded like vanilla ones.
+	 */
+	@SuppressWarnings("unchecked")
+	public static void register() {
+		WritableRegistry<ParticleProvider<?>> particle = (WritableRegistry<ParticleProvider<?>>) BuiltInClientRegistries.PARTICLE_PROVIDER;
+		ParticleResources.register(particle, ROTATION_INDICATOR, RotationIndicatorParticle.Factory::new);
+		ParticleResources.register(particle, AIR_FLOW, AirFlowParticle.Factory::new);
+		ParticleResources.register(particle, AIR, AirParticle.Factory::new);
+		ParticleResources.register(particle, STEAM_JET, SteamJetParticle.Factory::new);
+		ParticleResources.register(particle, CUBE, new CubeParticle.Factory());
+		ParticleResources.register(particle, FLUID_PARTICLE, new FluidParticle.Factory());
+		ParticleResources.register(particle, BASIN_FLUID, new BasinFluidParticle.Factory());
+		ParticleResources.register(particle, WIFI, BasicParticleFactory::wifi);
+		ParticleResources.register(particle, SOUL, BasicParticleFactory::soul);
+		ParticleResources.register(particle, SOUL_BASE, BasicParticleFactory::soulBase);
+		ParticleResources.register(particle, SOUL_PERIMETER, BasicParticleFactory::soul);
+		ParticleResources.register(particle, SOUL_EXPANDING_PERIMETER, BasicParticleFactory::soul);
 	}
 }

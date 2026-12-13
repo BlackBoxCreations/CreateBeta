@@ -4,8 +4,8 @@ import org.joml.Matrix3x2fStack;
 
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class PonderChapter implements ScreenElement {
 
@@ -30,7 +30,7 @@ public class PonderChapter implements ScreenElement {
 		Matrix3x2fStack ms = graphics.pose();
 		ms.pushMatrix();
 		ms.scale(0.25f, 0.25f);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 0, 64, 64, 64, 64);
+		graphics.blit(GuiPipeline.TEXTURED, icon, x, y, 0, 0, 0, 64, 64, 64, 64);
 		ms.popMatrix();
 	}
 

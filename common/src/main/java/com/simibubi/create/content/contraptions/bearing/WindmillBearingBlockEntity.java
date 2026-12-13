@@ -10,7 +10,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ServerSc
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -72,7 +71,7 @@ public class WindmillBearingBlockEntity extends MechanicalBearingBlockEntity {
 			return lastGeneratedSpeed;
 		}
 		int sails = ((BearingContraption) movedContraption.getContraption()).getSailBlocks() / AllConfigs.server().kinetics.windmillSailsPerRPM.get();
-		return Mth.clamp(sails, 1, 16) * getAngleSpeedDirection();
+		return Math.clamp(sails, 1, 16) * getAngleSpeedDirection();
 	}
 
 	@Override

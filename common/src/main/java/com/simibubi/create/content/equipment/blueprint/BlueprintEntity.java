@@ -141,6 +141,15 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
 		updateFacingWithBoundingBox(direction, verticalOrientation);
 	}
 
+	/**
+	 * Blueprints hang on floors and ceilings too, so unlike paintings any facing is fine here. The real facing
+	 * arrives with the spawn packet's data right after.
+	 */
+	@Override
+	protected void setDirection(Direction direction) {
+		updateFacingWithBoundingBox(direction, verticalOrientation != null ? verticalOrientation : Direction.DOWN);
+	}
+
 	protected void updateFacingWithBoundingBox(Direction facing, Direction verticalOrientation) {
 		Objects.requireNonNull(facing);
 		setDirectionRaw(facing);
@@ -618,8 +627,8 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
 			if (size == 3) {
 				vec = vec.add(1, 1, 0);
 			}
-			int x = Mth.clamp(Mth.floor(vec.x), 0, size - 1);
-			int y = Mth.clamp(Mth.floor(vec.y), 0, size - 1);
+			int x = Math.clamp(Mth.floor(vec.x), 0, size - 1);
+			int y = Math.clamp(Mth.floor(vec.y), 0, size - 1);
 			index = x + y * size;
 		}
 

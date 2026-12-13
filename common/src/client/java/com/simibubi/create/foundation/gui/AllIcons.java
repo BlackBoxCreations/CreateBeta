@@ -9,12 +9,12 @@ import com.simibubi.create.CreateClient;
 
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class AllIcons implements ScreenElement {
 
@@ -72,11 +72,11 @@ public class AllIcons implements ScreenElement {
 
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
 	}
 
 	public void render(GuiGraphicsExtractor graphics, int x, int y, int color) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 16, 16, 256, 256, color);
+		graphics.blit(GuiPipeline.TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 16, 16, 256, 256, color);
 	}
 
 	public void submit(PoseStack ms, SubmitNodeCollector queue, int color) {

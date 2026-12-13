@@ -26,7 +26,7 @@ dependencies {
     annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     clientCompileOnly "mezz.jei:jei-${minecraft_version}-common:${jei_version}"
-    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-common-api:${cct_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${cct_minecraft_version}-common-api:${cct_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {

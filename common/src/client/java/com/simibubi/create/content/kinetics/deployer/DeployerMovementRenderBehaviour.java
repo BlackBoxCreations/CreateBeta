@@ -76,7 +76,7 @@ public class DeployerMovementRenderBehaviour implements MovementRenderBehaviour 
 			Vec3 center = VecHelper.getCenterOf(BlockPos.containing(context.position));
 			double distance = context.position.distanceTo(center);
 			double nextDistance = context.position.add(context.motion).distanceTo(center);
-			factor = 0.5f - Mth.clamp(Mth.lerp(AnimationTickHolder.getPartialTicks(), distance, nextDistance), 0, 1);
+			factor = 0.5f - Math.clamp(Mth.lerp(AnimationTickHolder.getPartialTicks(), distance, nextDistance), 0, 1);
 		}
 		Direction facing = blockState.getValue(FACING);
 		Direction.Axis axis = Direction.Axis.Y;

@@ -9,7 +9,6 @@ import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,7 +65,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 					if (worldIn.getBlockState(e.blockPosition()) != state) {
 						Vec3 origin = VecHelper.getCenterOf(pos);
 						Vec3 offset = e.position().subtract(origin);
-						offset = VecHelper.rotate(offset, Mth.clamp(speed, -16, 16), Axis.Y);
+						offset = VecHelper.rotate(offset, Math.clamp(speed, -16, 16), Axis.Y);
 						Vec3 movement = origin.add(offset).subtract(e.position());
 						e.setDeltaMovement(e.getDeltaMovement().add(movement));
 						e.syncVelocity = true;

@@ -14,8 +14,8 @@ import com.simibubi.create.foundation.KeyInputHandler;
 import com.simibubi.create.foundation.events.ClientEvents;
 import com.simibubi.create.foundation.events.InputEvents;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -31,17 +31,17 @@ import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Create's client on NeoForge.
@@ -54,12 +54,13 @@ public class CreateNeoForgeClient {
 	private boolean trainHudShown;
 
 	public CreateNeoForgeClient(IEventBus modBus) {
+		modBus.addListener(this::clientRegistries);
 		modBus.addListener(this::keyMappings);
 		modBus.addListener(this::reloadListeners);
 		modBus.addListener(this::pictureInPictureRenderers);
-		modBus.addListener(this::guiLayers);
+		modBus.addListener(this::hudLayers);
 		modBus.addListener(this::clientSetup);
-		NeoForge.EVENT_BUS.addListener(this::beforeGuiLayer);
+		NeoForge.EVENT_BUS.addListener(this::beforeHudLayer);
 		NeoForge.EVENT_BUS.addListener(this::keyInput);
 		NeoForge.EVENT_BUS.addListener(this::tickPre);
 		NeoForge.EVENT_BUS.addListener(this::tick);
@@ -72,6 +73,16 @@ public class CreateNeoForgeClient {
 		NeoForge.EVENT_BUS.addListener(this::mouseButton);
 		NeoForge.EVENT_BUS.addListener(this::mouseScroll);
 		NeoForge.EVENT_BUS.addListener(this::clickInput);
+	}
+
+	/**
+	 * Fills Create's client registry entries. NeoForge opens every client registry before the first of their
+	 * register events, so all of them can be filled at once, the same way Create handles the common registries.
+	 */
+	private void clientRegistries(RegisterEvent event) {
+		if (BuiltInClientRegistries.REGISTRY.containsKey(event.getRegistryKey().identifier())) {
+			CreateClient.registerClientContent();
+		}
 	}
 
 	private void keyInput(InputEvent.Key event) {
@@ -110,21 +121,21 @@ public class CreateNeoForgeClient {
 	/**
 	 * The train HUD takes the place of the experience bar while driving, drawn where the bar would be.
 	 */
-	private void guiLayers(RegisterGuiLayersEvent event) {
-		event.registerBelow(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND, TRAIN_HUD, this::renderTrainHud);
+	private void hudLayers(RegisterHudLayersEvent event) {
+		event.registerBelow(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND, TRAIN_HUD, this::renderTrainHud);
 	}
 
-	private void renderTrainHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private void renderTrainHud(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
-		trainHudShown = !minecraft.gui.hud.isHidden() && TrainHUD.renderOverlay(minecraft, graphics, deltaTracker);
+		trainHudShown = !minecraft.gui.hud.isHidden() && TrainHUD.renderOverlay(minecraft, graphics, graphics.deltaTracker());
 	}
 
-	private void beforeGuiLayer(RenderGuiLayerEvent.Pre event) {
+	private void beforeHudLayer(RenderHudLayerEvent.Pre event) {
 		if (!trainHudShown) {
 			return;
 		}
 		Identifier layer = event.getName();
-		if (layer.equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || layer.equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR)) {
+		if (layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR)) {
 			event.setCanceled(true);
 		}
 	}

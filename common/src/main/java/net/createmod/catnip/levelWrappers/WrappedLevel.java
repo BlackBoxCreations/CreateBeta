@@ -57,8 +57,6 @@ public class WrappedLevel extends Level {
 			level.registryAccess(),
 			level.dimensionTypeRegistration(),
 			level.isClientSide(),
-			level.isDebug(),
-			0,
 			0
 		);
 		this.level = level;
@@ -293,8 +291,8 @@ public class WrappedLevel extends Level {
 	}
 
 	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int p_225604_1_, int p_225604_2_, int p_225604_3_) {
-		return level.getUncachedNoiseBiome(p_225604_1_, p_225604_2_, p_225604_3_);
+	public Holder<Biome> getUncachedBiome(int x, int y, int z) {
+		return level.getUncachedBiome(x, y, z);
 	}
 
 	@Override
@@ -317,11 +315,6 @@ public class WrappedLevel extends Level {
 
 	@Override
 	public void gameEvent(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context) {
-	}
-
-	@Override
-	public String gatherChunkSourceStats() {
-		return level.gatherChunkSourceStats();
 	}
 
 	@Override

@@ -19,7 +19,7 @@ public final class MeshHelper {
 	public static SimpleQuadMesh blockVerticesToMesh(MeshData data, @Nullable String meshDescriptor) {
 		MeshData.DrawState drawState = data.drawState();
 		int vertexCount = drawState.vertexCount();
-		long srcStride = drawState.format().getVertexSize();
+		long srcStride = vertexCount == 0 ? 0 : data.vertexBuffer().remaining() / vertexCount;
 
 		VertexView vertexView = new FullVertexView();
 		long dstStride = vertexView.stride();

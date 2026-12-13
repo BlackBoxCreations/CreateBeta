@@ -20,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -123,7 +122,7 @@ public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBloc
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) :
+		return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() :
 			Fluids.EMPTY.defaultFluidState();
 	}
 
@@ -162,7 +161,7 @@ public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBloc
 		double sub1 = Math.min(speedAbs / 16, 2);
 		double sub2 = Math.min(speedAbs / 32, 4);
 		double sub3 = Math.min(speedAbs / 64, 4);
-		return Mth.clamp(sub1 + sub2 + sub3, 1, 10);
+		return Math.clamp(sub1 + sub2 + sub3, 1, 10);
 	}
 
 	@Override

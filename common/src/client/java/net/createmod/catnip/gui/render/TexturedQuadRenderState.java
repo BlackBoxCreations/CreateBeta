@@ -4,13 +4,12 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public record TexturedQuadRenderState(Matrix3x2f pose, float left, float right, float top, float bot, int red,
 									  int green, int blue, int alpha, float u1, float u2, float v1, float v2,
@@ -51,8 +50,8 @@ public record TexturedQuadRenderState(Matrix3x2f pose, float left, float right, 
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return RenderPipelines.GUI_TEXTURED;
+	public GuiPipeline pipeline() {
+		return GuiPipeline.TEXTURED;
 	}
 
 	@Override

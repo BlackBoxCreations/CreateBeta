@@ -21,7 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -211,7 +210,7 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 
 		volume = Math.min(volume, distanceFactor.getValue() / 800);
 
-		float pitch = Mth.clamp(speedFactor.getValue() * 2 + 0.25f, 0.75f, 1.95f) - pitchModifier;
+		float pitch = Math.clamp(speedFactor.getValue() * 2 + 0.25f, 0.75f, 1.95f) - pitchModifier;
 
 		minecartEsqueSound.setPitch(pitch * 1.5f);
 
@@ -269,8 +268,8 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 
 		sharedHonkSound = playIfMissing(mc, sharedHonkSound, continuousSound.getMainEvent(), true);
 		sharedHonkSound.setLocation(soundLocation);
-		float fadeout = Mth.clamp((3 - train.honkTicks) / 3.0f, 0, 1);
-		float fadein = Mth.clamp((train.honkTicks - 17) / 3.0f, 0, 1);
+		float fadeout = Math.clamp((3 - train.honkTicks) / 3.0f, 0, 1);
+		float fadein = Math.clamp((train.honkTicks - 17) / 3.0f, 0, 1);
 		sharedHonkSound.setVolume(1 - fadeout - fadein);
 		sharedHonkSound.setPitch(honkPitch);
 
@@ -344,7 +343,6 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 		private static final SubtitleOverlay OVERLAY = Minecraft.getInstance().gui.hud.subtitleOverlay;
 
 		private final boolean repeatSubtitle;
-		private final WeighedSoundEvents weighedSoundEvents = getOrResolve(Minecraft.getInstance().getSoundManager());
 		private byte subtitleTimer;
 
 		protected LoopingSound(SoundEvent soundEvent, SoundSource source, boolean repeatSubtitle) {
@@ -361,7 +359,7 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 				subtitleTimer++;
 
 				if (subtitleTimer == 20) {
-					OVERLAY.onPlaySound(this, weighedSoundEvents, sound.getAttenuationDistance());
+					OVERLAY.onPlaySound(this, getSoundEvent(), sound.getAttenuationDistance(), true);
 					subtitleTimer = 0;
 				}
 			}

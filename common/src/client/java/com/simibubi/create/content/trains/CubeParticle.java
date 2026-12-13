@@ -92,7 +92,7 @@ public class CubeParticle extends Particle {
 		float lerpedX = (float) (Mth.lerp(tickProgress, xo, x) - projectedView.x());
 		float lerpedY = (float) (Mth.lerp(tickProgress, yo, y) - projectedView.y());
 		float lerpedZ = (float) (Mth.lerp(tickProgress, zo, z) - projectedView.z());
-		double ageMultiplier = 1 - Math.pow(Mth.clamp(age + tickProgress, 0, lifetime), 3) / Math.pow(lifetime, 3);
+		double ageMultiplier = 1 - Math.pow(Math.clamp(age + tickProgress, 0, lifetime), 3) / Math.pow(lifetime, 3);
 		float scale = (float) (this.scale * ageMultiplier);
 		int color = ARGB.colorFromFloat(alpha, red, green, blue);
 		submittable.add(lerpedX, lerpedY, lerpedZ, scale, color);

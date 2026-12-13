@@ -36,6 +36,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 
 public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> {
 
@@ -122,8 +123,8 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
 		int invY = topPos + background.getHeight() + 4;
 		renderPlayerInventory(graphics, invX, invY);
@@ -133,18 +134,17 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 	}
 
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-		if (!menu.getCarried().isEmpty() || hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {
-			super.extractTooltip(graphics, x, y);
-			return;
+	protected List<Component> getSlotTooltip(Slot slot) {
+		if (slot.container == menu.playerInventory) {
+			return super.getSlotTooltip(slot);
 		}
 
 		List<Component> list = new LinkedList<>();
-		if (hoveredSlot.hasItem()) {
-			list = getTooltipFromContainerItem(hoveredSlot.getItem());
+		if (slot.hasItem()) {
+			list = getTooltipFromContainerItem(slot.getItem());
 		}
 
-		graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getContainerSlot()), x, y);
+		return addToTooltip(list, slot.getContainerSlot());
 	}
 
 	private List<Component> addToTooltip(List<Component> list, int slot) {

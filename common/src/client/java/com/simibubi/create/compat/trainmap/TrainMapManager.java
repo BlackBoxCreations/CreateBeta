@@ -40,7 +40,6 @@ import net.createmod.catnip.data.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -49,6 +48,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.gui.GuiPipeline;
 
 /**
  * Draws the track network, stations, signals and trains onto supported map mods and works out what the mouse is over.
@@ -344,7 +344,7 @@ public class TrainMapManager {
 		time += AnimationTickHolder.getPartialTicks();
 		time -= TrainMapSyncClient.lastPacket;
 		time /= TrainMapSync.lightPacketInterval;
-		time = Mth.clamp(time, 0, 1);
+		time = Math.clamp(time, 0, 1);
 
 		int[] sliceXShiftByRotationIndex = new int[]{0, 1, 2, 2, 3, -2, -2, -1};
 		int[] sliceYShiftByRotationIndex = new int[]{3, 2, 2, 1, 0, 1, 2, 2};
@@ -497,7 +497,7 @@ public class TrainMapManager {
 			int sheetY = row * 16 + colorRow * 64;
 
 			graphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				sprite.location,
 				positionX,
 				positionY,
@@ -806,7 +806,7 @@ public class TrainMapManager {
 
 	private static int mapYtoAlpha(double y) {
 		int minY = Minecraft.getInstance().level.getMinY();
-		return Mth.clamp(32 + Mth.floor((y - minY) / 4.0), 0, 255);
+		return Math.clamp(32 + Mth.floor((y - minY) / 4.0), 0, 255);
 	}
 
 	private static int markY(int color, double y) {

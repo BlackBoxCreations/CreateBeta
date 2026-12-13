@@ -2,8 +2,6 @@ package dev.engine_room.flywheel.backend.gl;
 
 import static org.lwjgl.opengl.GL13.GL_TEXTURE0;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-
 public enum GlTextureUnit {
 	T0(0),
 	T1(1),
@@ -47,11 +45,11 @@ public enum GlTextureUnit {
 	}
 
 	public void makeActive() {
-		GlStateManager._activeTexture(glEnum);
+		GlStateTracker.stateManager()._activeTexture(glEnum);
 	}
 
 	public static GlTextureUnit getActive() {
-		return fromActiveTexture(GlStateManager.activeTexture);
+		return fromActiveTexture(GlStateTracker.stateManager().activeTexture);
 	}
 
 	public static GlTextureUnit fromActiveTexture(int activeTexture) {

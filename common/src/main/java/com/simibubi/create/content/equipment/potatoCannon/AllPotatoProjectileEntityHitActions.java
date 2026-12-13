@@ -24,7 +24,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,7 +42,6 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-
 
 public class AllPotatoProjectileEntityHitActions {
 	public static void register() {
@@ -160,7 +158,7 @@ public class AllPotatoProjectileEntityHitActions {
 
 			for (int teleportTry = 0; teleportTry < 16; ++teleportTry) {
 				double teleportX = entityX + (livingEntity.getRandom().nextDouble() - 0.5D) * teleportDiameter;
-				double teleportY = Mth.clamp(
+				double teleportY = Math.clamp(
 					entityY + (livingEntity.getRandom().nextInt((int) teleportDiameter) - (int) (teleportDiameter / 2)),
 					0.0D,
 					level.getHeight() - 1

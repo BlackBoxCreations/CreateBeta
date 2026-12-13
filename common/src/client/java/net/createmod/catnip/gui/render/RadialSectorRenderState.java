@@ -1,6 +1,6 @@
 package net.createmod.catnip.gui.render;
 
-import static net.createmod.catnip.render.PonderRenderPipelines.POSITION_COLOR_STRIP;
+import static net.createmod.catnip.render.PonderRenderPipelines.GUI_POSITION_COLOR_STRIP;
 
 import java.util.List;
 
@@ -9,13 +9,13 @@ import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.client.gui.GuiPipeline;
 
 public record RadialSectorRenderState(Matrix3x2f pose, List<Vec2> innerPoints, List<Vec2> outerPoints, int outerColor,
 									  int innerColor, ScreenRectangle bounds) implements GuiElementRenderState {
@@ -44,8 +44,8 @@ public record RadialSectorRenderState(Matrix3x2f pose, List<Vec2> innerPoints, L
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return POSITION_COLOR_STRIP;
+	public GuiPipeline pipeline() {
+		return GUI_POSITION_COLOR_STRIP;
 	}
 
 	@Override

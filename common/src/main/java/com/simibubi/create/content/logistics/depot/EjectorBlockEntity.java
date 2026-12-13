@@ -360,7 +360,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 					sendData();
 				}
 
-				float value = Mth.clamp(lidProgress.getValue() - getWindUpSpeed(), 0, 1);
+				float value = Math.clamp(lidProgress.getValue() - getWindUpSpeed(), 0, 1);
 				lidProgress.setValue(value);
 
 				int soundRate = (int) (1 / (getWindUpSpeed() * 5)) + 1;
@@ -500,9 +500,9 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 	public Vec3 getLaunchedItemMotion(float time) {
 		Vec3 pos = launcher.getGlobalVelocity(time, getFacing().getOpposite()).scale(0.5f);
 		return new Vec3(
-			(int) (Mth.clamp(pos.x, -3.9, 3.9) * 8000.0) / 8000.0,
-			(int) (Mth.clamp(pos.y, -3.9, 3.9) * 8000.0) / 8000.0,
-			(int) (Mth.clamp(pos.z, -3.9, 3.9) * 8000.0) / 8000.0
+			(int) (Math.clamp(pos.x, -3.9, 3.9) * 8000.0) / 8000.0,
+			(int) (Math.clamp(pos.y, -3.9, 3.9) * 8000.0) / 8000.0,
+			(int) (Math.clamp(pos.z, -3.9, 3.9) * 8000.0) / 8000.0
 		);
 	}
 

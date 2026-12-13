@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 
 @Mixin(Blocks.class)
 public class BlocksMixin {
-	@Inject(method = "lambda$static$429()V", at = @At("HEAD"))
+	@Inject(method = "lambda$static$435()V", at = @At("HEAD"))
 	private static void register(CallbackInfo ci) {
 		CreateRegisterPlugin.registerBlock();
 	}

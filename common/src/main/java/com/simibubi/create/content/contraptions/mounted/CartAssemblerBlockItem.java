@@ -30,7 +30,7 @@ public class CartAssemblerBlockItem extends BlockItem {
 	public InteractionResult useOn(UseOnContext context) {
 		if (tryPlaceAssembler(context)) {
 			context.getLevel()
-				.playSound(null, context.getClickedPos(), SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1, 1);
+				.playSound(null, context.getClickedPos(), SoundEvents.STONE.placeSound().orElseThrow(), SoundSource.BLOCKS, 1, 1);
 			return InteractionResult.SUCCESS;
 		}
 		return super.useOn(context);

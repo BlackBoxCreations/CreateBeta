@@ -353,7 +353,7 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 		if (verticalMovement != 0) {
 			offsetVec = offsetVec.add(0, verticalMovement, 0);
 		}
-		boolean onSlope = state.slope != BeltSlope.HORIZONTAL && Mth.clamp(
+		boolean onSlope = state.slope != BeltSlope.HORIZONTAL && Math.clamp(
 			offset,
 			0.5f,
 			state.beltLength - 0.5f

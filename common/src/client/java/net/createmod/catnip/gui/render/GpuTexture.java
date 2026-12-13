@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 
@@ -72,6 +73,7 @@ public record GpuTexture(int width, int height, com.mojang.renderpearl.api.textu
 		try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
 			 RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
 				 () -> "UI Item Transform texture",
+				 RenderPassLayouts.COLOR_DEPTH,
 				 textureView,
 				 Optional.empty(),
 				 depthTextureView,

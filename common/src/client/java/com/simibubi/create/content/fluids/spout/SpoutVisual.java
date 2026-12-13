@@ -79,7 +79,7 @@ public class SpoutVisual extends AbstractBlockEntityVisual<SpoutBlockEntity> imp
 		if (tank == null || tank.getPrimaryTank().getRenderedFluid().isEmpty()) {
 			return 0;
 		}
-		return -3 * (float) (Math.pow(2 * Mth.clamp(1 - (processingPT - 5) / 10, 0, 1) - 1, 2) - 1) / 32.0f;
+		return -3 * (float) (Math.pow(2 * Math.clamp(1 - (processingPT - 5) / 10, 0, 1) - 1, 2) - 1) / 32.0f;
 	}
 
 	@Override

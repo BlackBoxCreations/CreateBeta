@@ -104,14 +104,14 @@ dependencies {
     compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_version}"
     compileOnly "dev.architectury:architectury-neoforge:${architectury_version}"
     compileOnly "cc.cassian.rrv:reliable-recipe-viewer-neoforge:${rrv_version}"
-    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cct_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${cct_minecraft_version}-forge:${cct_version}"
     nestedCompileOnly "maven.modrinth:sodium:${sodium_version}-neoforge"
     compileOnly "maven.modrinth:xaeros-world-map:neoforge-${xaeroworldmap_version}"
     nestedCompileOnly "maven.modrinth:xaeros-world-map:neoforge-${xaeroworldmap_version}"
     compileOnly "maven.modrinth:journeymap:${journeymap_version}+neoforge"
     nestedCompileOnly "maven.modrinth:journeymap:${journeymap_version}+neoforge"
     compileOnly fileTree(dir: unpackNestedJars.map { it.destinationDir }, include: '*.jar').builtBy(unpackNestedJars)
-    compileOnly "maven.modrinth:iris:${iris_version}-neoforge"
+    compileOnly("maven.modrinth:iris:${iris_version}-fabric") { transitive = false }
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     if (findProperty('with_jei') == 'true') {
         runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"

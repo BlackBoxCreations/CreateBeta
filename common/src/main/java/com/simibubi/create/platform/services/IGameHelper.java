@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 
 /**
  * Loader hooks that work with the game's own classes. Loaded the first time it is used, which has to be after the
@@ -27,6 +28,11 @@ public interface IGameHelper {
 	 * Whether the entity is a fake player of the loader or of another mod, so player-only logic can skip it.
 	 */
 	boolean isLoaderFakePlayer(Entity entity);
+
+	/**
+	 * Adds whatever the loader keeps on fluid properties beyond vanilla's, like NeoForge's bucket sounds.
+	 */
+	Fluid.Properties extendFluidProperties(Fluid.Properties properties);
 
 	/**
 	 * A deployer player built on the loader's own fake player, so other mods treat it as one. {@code null} when the

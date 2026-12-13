@@ -29,6 +29,7 @@ public final class FlwPrograms {
 
 		var sources = new ShaderSources(resourceManager);
 		SOURCES = sources;
+		PipelineCompiler.deleteAll();
 
 		var fragmentComponentsHeader = sources.get(COMPONENTS_HEADER_FRAG);
 

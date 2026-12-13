@@ -64,7 +64,7 @@ public abstract class LivingEntityMixin extends Entity {
 		}
 	}
 
-	@Inject(method = "travelInLava(Lnet/minecraft/world/phys/Vec3;DZD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInShallowFluid(Lnet/minecraft/tags/TagKey;)Z"))
+	@Inject(method = "travelInLava(Lnet/minecraft/world/phys/Vec3;DZD)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isFluidDeepEnoughToSwim(Lnet/minecraft/tags/TagKey;)Z"))
 	private void onTravelInFluid(
 		Vec3 input,
 		double baseGravity,
@@ -125,13 +125,21 @@ public abstract class LivingEntityMixin extends Entity {
 		}
 	}
 
-	@WrapOperation(method = "checkFallDamage(DZLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))
+	/**
+	 * Honey and chocolate swim like water. NeoForge already moves entities that way in any fluid but lava.
+	 */
+	@WrapOperation(method = "travelInFluid(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"), require = 0)
+	private boolean swimInWaterLikeFluids(LivingEntity entity, Operation<Boolean> original) {
+		return original.call(entity) || entity.isInSwimmableLiquid();
+	}
+
+	@WrapOperation(method = "checkFallDamage(ZLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))
 	private boolean onLandingEffect(
 		BlockState state,
 		Operation<Boolean> original,
 		@Local(argsOnly = true) BlockPos pos,
 		@Local ServerLevel level,
-		@Local(ordinal = 1) double power
+		@Local(ordinal = 0) double power
 	) {
 		if (original.call(state)) {
 			return true;

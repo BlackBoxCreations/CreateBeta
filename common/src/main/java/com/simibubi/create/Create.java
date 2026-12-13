@@ -134,6 +134,7 @@ public class Create {
 		AllUnpackingHandlers.register();
 		AllFuelTimes.register();
 		AllStructureProcessorTypes.register();
+		AllDispenseBehaviorTypes.register();
 		CreateNBTProcessors.register();
 		AllFeatures.register();
 		AllPlacedFeatures.register();

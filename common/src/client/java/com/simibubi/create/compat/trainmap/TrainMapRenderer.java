@@ -8,7 +8,12 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.infrastructure.config.CClient;
 
@@ -18,13 +23,14 @@ import net.createmod.catnip.data.Couple;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.client.gui.GuiPipeline;
 
 /**
  * Rasterised track map, split into 128x128 texture tiles that are only kept while something is drawn on them.
@@ -168,7 +174,7 @@ public class TrainMapRenderer implements AutoCloseable {
 			requiresUpload = true;
 			location = CreateClient.asResource("trainmap/" + sectionKey.getFirst() + "_" + sectionKey.getSecond());
 			texture = new TrainMapTexture(location.toString());
-			Minecraft.getInstance().getTextureManager().register(location, texture);
+			Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(texture, (id, dir) -> {}));
 			bounds = new Rect2i(sectionKey.getFirst() * WIDTH, sectionKey.getSecond() * HEIGHT, WIDTH, HEIGHT);
 		}
 
@@ -193,12 +199,13 @@ public class TrainMapRenderer implements AutoCloseable {
 			}
 
 			texture.setLinearFiltering(linearFiltering);
-			graphics.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, location, 0, 0, 0f, 0f, WIDTH, HEIGHT, WIDTH, HEIGHT);
+			graphics.blit(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, location, 0, 0, 0f, 0f, WIDTH, HEIGHT, WIDTH, HEIGHT);
 		}
 
 		@Override
 		public void close() {
 			Minecraft.getInstance().getTextureManager().release(location);
+			texture.close();
 		}
 
 	}
@@ -206,13 +213,27 @@ public class TrainMapRenderer implements AutoCloseable {
 	/**
 	 * A tile texture whose sampler follows the map mod's filtering choice, clamped so tile edges don't bleed.
 	 */
-	private static class TrainMapTexture extends DynamicTexture {
+	private static class TrainMapTexture implements TextureHandle, AutoCloseable {
 
+		private final NativeImage pixels = new NativeImage(WIDTH, HEIGHT, true);
+		private final GpuTexture texture;
+		private final GpuTextureView textureView;
+		private GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
 		private boolean linearFiltering;
 
 		public TrainMapTexture(String label) {
-			super(label, WIDTH, HEIGHT, true);
-			sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+			GpuDevice device = RenderSystem.getDevice();
+			texture = device.createTexture(() -> label, GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+				GpuFormat.RGBA8_UNORM, WIDTH, HEIGHT, 1, 1);
+			textureView = device.createTextureView(texture);
+		}
+
+		public NativeImage getPixels() {
+			return pixels;
+		}
+
+		public void upload() {
+			pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture);
 		}
 
 		public void setLinearFiltering(boolean linearFiltering) {
@@ -221,6 +242,23 @@ public class TrainMapRenderer implements AutoCloseable {
 			}
 			this.linearFiltering = linearFiltering;
 			sampler = RenderSystem.getSamplerCache().getClampToEdge(linearFiltering ? FilterMode.LINEAR : FilterMode.NEAREST);
+		}
+
+		@Override
+		public GpuTextureView textureView() {
+			return textureView;
+		}
+
+		@Override
+		public GpuSampler sampler() {
+			return sampler;
+		}
+
+		@Override
+		public void close() {
+			pixels.close();
+			textureView.close();
+			texture.close();
 		}
 
 	}

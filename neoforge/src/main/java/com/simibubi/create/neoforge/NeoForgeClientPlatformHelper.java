@@ -6,6 +6,7 @@ import java.util.OptionalInt;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
+import com.simibubi.create.infrastructure.fluids.FluidUnits;
 import com.simibubi.create.platform.IClientPlatformHelper;
 
 import net.minecraft.client.Minecraft;
@@ -26,8 +27,8 @@ import net.minecraft.world.level.material.FluidState;
 
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.model.quad.BakedNormals;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
 public class NeoForgeClientPlatformHelper implements IClientPlatformHelper {
 	/**
@@ -48,7 +49,12 @@ public class NeoForgeClientPlatformHelper implements IClientPlatformHelper {
 		if (level != null && pos != null) {
 			return OptionalInt.of(tint.colorInWorld(state, state.createLegacyBlock(), level, pos));
 		}
-		return OptionalInt.of(tint.colorAsStack(new FluidStack(fluid, FluidType.BUCKET_VOLUME, components)));
+		return OptionalInt.of(tint.colorAsStack(new FluidStack(fluid, FluidUnits.BUCKET, components)));
+	}
+
+	@Override
+	public boolean loaderRegistersFluidModel(Fluid fluid) {
+		return NeoForgeMod.MILK.asOptional().filter(milk -> milk == fluid).isPresent();
 	}
 
 	@Override

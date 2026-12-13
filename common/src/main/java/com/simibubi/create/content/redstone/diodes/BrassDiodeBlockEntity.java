@@ -14,7 +14,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ServerSc
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -45,7 +44,7 @@ public abstract class BrassDiodeBlockEntity extends SmartBlockEntity implements 
 
 	public float getProgress() {
 		int max = Math.max(2, maxState.getValue());
-		return Mth.clamp(state, 0, max) / (float) max;
+		return Math.clamp(state, 0, max) / (float) max;
 	}
 
 	public boolean isIdle() {
@@ -65,7 +64,7 @@ public abstract class BrassDiodeBlockEntity extends SmartBlockEntity implements 
 	protected abstract void updateState(boolean powered, boolean powering, boolean atMax, boolean atMin);
 
 	private void onMaxDelayChanged(int newMax) {
-		state = Mth.clamp(state, 0, newMax);
+		state = Math.clamp(state, 0, newMax);
 		sendData();
 	}
 

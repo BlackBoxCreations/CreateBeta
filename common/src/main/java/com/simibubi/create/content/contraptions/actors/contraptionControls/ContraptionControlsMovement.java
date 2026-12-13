@@ -139,7 +139,7 @@ public class ContraptionControlsMovement extends MovementBehaviour {
 			return;
 		}
 
-		efs.currentIndex = Mth.clamp(efs.currentIndex, 0, ec.namesList.size() - 1);
+		efs.currentIndex = Math.clamp(efs.currentIndex, 0, ec.namesList.size() - 1);
 		IntAttached<Couple<String>> entry = ec.namesList.get(efs.currentIndex);
 		efs.currentTargetY = entry.getFirst();
 		efs.currentShortName = entry.getSecond().getFirst();

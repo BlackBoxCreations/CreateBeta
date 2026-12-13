@@ -12,12 +12,13 @@ import net.createmod.ponder.foundation.PonderIndex;
 import net.createmod.ponder.foundation.ui.PonderIndexScreen;
 import net.createmod.ponder.foundation.ui.PonderTagIndexScreen;
 import net.createmod.ponder.foundation.ui.PonderUI;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.resources.Identifier;
 
 public class PonderCommands {
-	public static void registerClient(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
+	public static void registerClient(CommandDispatcher<ClientSuggestionContext> dispatcher) {
 		dispatcher.register(ClientCommand.literal("ponder", context -> openScreen(context, new PonderTagIndexScreen()))
 			.then(ClientCommand.literal(
 				"reload", context -> {
@@ -38,8 +39,8 @@ public class PonderCommands {
 			)));
 	}
 
-	public static int openScreen(CommandContext<ClientSuggestionProvider> context, NavigatableSimiScreen screen) {
-		context.getSource().minecraft.schedule(() -> ScreenOpener.transitionTo(screen));
+	public static int openScreen(CommandContext<ClientSuggestionContext> context, NavigatableSimiScreen screen) {
+		Minecraft.getInstance().schedule(() -> ScreenOpener.transitionTo(screen));
 		return Command.SINGLE_SUCCESS;
 	}
 }

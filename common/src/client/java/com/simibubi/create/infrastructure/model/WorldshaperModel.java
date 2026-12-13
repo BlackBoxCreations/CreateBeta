@@ -149,7 +149,7 @@ public class WorldshaperModel implements ItemModel {
 		boolean rightHand = mainHand ^ player.getMainArm() == HumanoidArm.LEFT;
 		float pt = AnimationTickHolder.getPartialTicks();
 		float worldTime = AnimationTickHolder.getRenderTime() / 20;
-		float animation = Mth.clamp(CreateClient.ZAPPER_RENDER_HANDLER.getAnimation(rightHand, pt) * 5, 0, 1);
+		float animation = Math.clamp(CreateClient.ZAPPER_RENDER_HANDLER.getAnimation(rightHand, pt) * 5, 0, 1);
 		float angle = worldTime * -25;
 		float multiplier;
 		if (mainHand || player.getOffhandItem() == stack) {
@@ -158,7 +158,7 @@ public class WorldshaperModel implements ItemModel {
 		} else {
 			multiplier = Mth.sin(worldTime * 5);
 		}
-		int lightItensity = (int) (15 * Mth.clamp(multiplier, 0, 1));
+		int lightItensity = (int) (15 * Math.clamp(multiplier, 0, 1));
 		if (displayContext == ItemDisplayContext.GUI) {
 			int[] glowTint = LIGHT_TINTS[lightItensity];
 			submitCustomLayerWithLightTint(state, settings, ItemDisplayContext.GUI, 0, glowTint, core);

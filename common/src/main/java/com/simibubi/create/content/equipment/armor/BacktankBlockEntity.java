@@ -26,7 +26,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -109,7 +108,7 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 
 		int prevComparatorLevel = getComparatorOutput();
 		float abs = Math.abs(getSpeed());
-		int increment = Mth.clamp(((int) abs - 100) / 20, 1, 5);
+		int increment = Math.clamp(((int) abs - 100) / 20, 1, 5);
 		airLevel = Math.min(max, airLevel + increment);
 		if (getComparatorOutput() != prevComparatorLevel && !level.isClientSide()) {
 			level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
@@ -117,7 +116,7 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 		if (airLevel == max) {
 			sendData();
 		}
-		airLevelTimer = Mth.clamp((int) (128.0f - abs / 5.0f) - 108, 0, 20);
+		airLevelTimer = Math.clamp((int) (128.0f - abs / 5.0f) - 108, 0, 20);
 	}
 
 	public int getComparatorOutput() {

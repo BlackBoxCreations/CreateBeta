@@ -147,8 +147,10 @@ import com.simibubi.create.foundation.blockEntity.renderer.LinkBlockEntityRender
 
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer.Factory;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -176,7 +178,7 @@ public class AllBlockEntityRenders {
 		Factory<P> visualizerFactory,
 		Predicate<P> skipVanillaRender
 	) {
-		BlockEntityRenderers.register(type, rendererFactory);
+		render(type, rendererFactory);
 		SimpleBlockEntityVisualizer.builder(type).factory(visualizerFactory).skipVanillaRender(skipVanillaRender)
 			.apply();
 	}
@@ -185,7 +187,7 @@ public class AllBlockEntityRenders {
 		BlockEntityType<P> type,
 		BlockEntityRendererProvider<T, S> rendererFactory
 	) {
-		BlockEntityRenderers.register(type, rendererFactory);
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), rendererFactory);
 	}
 
 	public static void register() {

@@ -43,7 +43,10 @@ public final class LegacyIds {
 
 		Map<Identifier, Identifier> fluids = new HashMap<>();
 		fluids.put(vanilla("milk"), create("milk"));
-		fluids.put(vanilla("flowing_milk"), create("flowing_milk"));
+		fluids.put(vanilla("flowing_milk"), create("milk"));
+		for (String name : List.of("potion", "tea", "milk", "honey", "chocolate")) {
+			fluids.put(create("flowing_" + name), create(name));
+		}
 
 		return Map.of(
 			Registries.BLOCK, Map.copyOf(blocks),

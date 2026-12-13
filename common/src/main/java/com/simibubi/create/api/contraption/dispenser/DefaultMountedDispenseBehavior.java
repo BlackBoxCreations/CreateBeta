@@ -4,7 +4,7 @@ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A parallel to {@link DefaultDispenseItemBehavior}, providing a common, default, extendable dispense implementation.
+ * A parallel to {@link DropItemDispenseBehavior}, providing a common, default, extendable dispense implementation.
  */
 public class DefaultMountedDispenseBehavior implements MountedDispenseBehavior {
 	/**

@@ -132,7 +132,7 @@ public class DeployerVisual extends ShaftVisual<DeployerBlockEntity> implements 
 	private void updatePosition() {
 		float handLength = currentHand == AllPartialModels.DEPLOYER_HAND_POINTING ? 0 :
 			currentHand == AllPartialModels.DEPLOYER_HAND_HOLDING ? 4 / 16.0f : 3 / 16.0f;
-		float distance = Math.min(Mth.clamp(progress, 0, 1) * (blockEntity.reach + handLength), 21 / 16.0f);
+		float distance = Math.min(Math.clamp(progress, 0, 1) * (blockEntity.reach + handLength), 21 / 16.0f);
 		Vec3i facingVec = facing.getUnitVec3i();
 		BlockPos blockPos = getVisualPosition();
 

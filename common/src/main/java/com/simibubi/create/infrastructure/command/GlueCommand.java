@@ -8,10 +8,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.commands.CommandPermissionLevels;
 
 public class GlueCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("glue").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		return Commands.literal("glue").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("from", BlockPosArgument.blockPos())
 				.then(Commands.argument("to", BlockPosArgument.blockPos()).executes(ctx -> {
 					BlockPos from = BlockPosArgument.getLoadedBlockPos(ctx, "from");

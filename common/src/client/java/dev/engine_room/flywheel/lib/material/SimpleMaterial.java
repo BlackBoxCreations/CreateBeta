@@ -12,8 +12,8 @@ import dev.engine_room.flywheel.api.material.Material;
 import dev.engine_room.flywheel.api.material.MaterialShaders;
 import dev.engine_room.flywheel.api.material.Transparency;
 import dev.engine_room.flywheel.api.material.WriteMask;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 
@@ -39,7 +39,7 @@ public class SimpleMaterial implements Material {
 
 	protected final boolean ambientOcclusion;
 
-	protected @UnknownNullability AbstractTexture gpuTexture;
+	protected @UnknownNullability TextureHandle gpuTexture;
 
 	protected SimpleMaterial(Builder builder) {
 		shaders = builder.shaders();
@@ -93,7 +93,7 @@ public class SimpleMaterial implements Material {
 		return texture;
 	}
 
-	public AbstractTexture gpuTexture() {
+	public TextureHandle gpuTexture() {
 		return gpuTexture;
 	}
 
@@ -178,7 +178,7 @@ public class SimpleMaterial implements Material {
 		protected CardinalLightingMode cardinalLightingMode;
 
 		protected boolean ambientOcclusion;
-		protected @Nullable AbstractTexture gpuTexture;
+		protected @Nullable TextureHandle gpuTexture;
 
 		@SuppressWarnings("deprecation")
 		public Builder() {
@@ -339,7 +339,7 @@ public class SimpleMaterial implements Material {
 		}
 
 		@Override
-		public AbstractTexture gpuTexture() {
+		public TextureHandle gpuTexture() {
 			if (gpuTexture == null) {
 				throw new UnsupportedOperationException();
 			}

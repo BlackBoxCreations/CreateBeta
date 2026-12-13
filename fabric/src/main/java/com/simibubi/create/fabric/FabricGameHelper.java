@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
 
 public class FabricGameHelper implements IGameHelper {
 	private static final boolean FAKE_PLAYER_API = FabricLoader.getInstance().isModLoaded("fabric-events-interaction-v0");
@@ -51,7 +52,7 @@ public class FabricGameHelper implements IGameHelper {
 		@Nullable Runnable onBake
 	) {
 		MappedRegistry<T> registry = new MappedRegistry<>(key, Lifecycle.stable(), intrusiveHolders);
-		BuiltInRegistries.WRITABLE_REGISTRY.register(
+		((WritableRegistry<WritableRegistry<?>>) BuiltInRegistries.REGISTRY).register(
 			(ResourceKey<WritableRegistry<?>>) (Object) key,
 			registry,
 			RegistrationInfo.BUILT_IN
@@ -71,6 +72,11 @@ public class FabricGameHelper implements IGameHelper {
 	/**
 	 * Runs the bake callbacks of Create's registries, once the game's registries are frozen.
 	 */
+	@Override
+	public Fluid.Properties extendFluidProperties(Fluid.Properties properties) {
+		return properties;
+	}
+
 	public static void bakeRegistries() {
 		BAKE_CALLBACKS.forEach(Runnable::run);
 	}

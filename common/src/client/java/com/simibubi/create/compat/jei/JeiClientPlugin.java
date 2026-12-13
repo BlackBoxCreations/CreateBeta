@@ -96,7 +96,6 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 
-
 @JeiPlugin
 public class JeiClientPlugin implements IModPlugin {
 	public static final Identifier ID = CreateClient.asResource("jei_plugin");
@@ -275,7 +274,6 @@ public class JeiClientPlugin implements IModPlugin {
 		IPlatformFluidHelper<T> platformFluidHelper
 	) {
 		JeiPlatform.INSTANCE.registerFluidSubtype(registration, AllFluids.POTION, PotionFluidSubtypeInterpreter::getSubtypeData);
-		JeiPlatform.INSTANCE.registerFluidSubtype(registration, AllFluids.POTION.getFlowing(), PotionFluidSubtypeInterpreter::getSubtypeData);
 	}
 
 	@Override

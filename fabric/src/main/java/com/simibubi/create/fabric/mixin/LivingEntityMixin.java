@@ -27,8 +27,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
@@ -78,10 +79,11 @@ public abstract class LivingEntityMixin extends Entity {
 		return original.call(state, block) || state.getBlock() instanceof ScaffoldingControlBlock;
 	}
 
-	@WrapOperation(method = "playBlockFallSound()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;"))
-	private SoundType getBlockFallSound(
+	@WrapOperation(method = "playBlockFallSound()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSounds(Lnet/minecraft/world/level/LevelReader;)Lnet/minecraft/world/level/block/sounds/BlockSoundSet;"))
+	private BlockSoundSet getBlockFallSound(
 		BlockState state,
-		Operation<SoundType> original,
+		LevelReader reader,
+		Operation<BlockSoundSet> original,
 		@Local(ordinal = 0) int x,
 		@Local(ordinal = 1) int y,
 		@Local(ordinal = 2) int z
@@ -89,7 +91,7 @@ public abstract class LivingEntityMixin extends Entity {
 		if (state.getBlock() instanceof SoundControlBlock block) {
 			return block.getSoundGroup(level(), new BlockPos(x, y, z));
 		}
-		return original.call(state);
+		return original.call(state, reader);
 	}
 
 	@Inject(method = "collectEquipmentChanges(Ljava/util/Map;)Ljava/util/Map;", at = @At(value = "INVOKE", target = "Ljava/util/Map;entrySet()Ljava/util/Set;"))

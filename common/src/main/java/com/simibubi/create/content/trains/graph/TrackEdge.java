@@ -17,7 +17,6 @@ import com.simibubi.create.content.trains.track.TrackMaterial;
 
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -97,7 +96,7 @@ public class TrackEdge {
 
 	public Vec3 getPosition(@Nullable TrackGraph trackGraph, double t) {
 		if (isTurn()) {
-			return turn.getPosition(Mth.clamp(t, 0, 1));
+			return turn.getPosition(Math.clamp(t, 0, 1));
 		}
 		if (trackGraph != null && (node1.location.yOffsetPixels != 0 || node2.location.yOffsetPixels != 0)) {
 			Vec3 positionSmoothed = getPositionSmoothed(trackGraph, t);
@@ -110,7 +109,7 @@ public class TrackEdge {
 
 	public Vec3 getNormal(@Nullable TrackGraph trackGraph, double t) {
 		if (isTurn()) {
-			return turn.getNormal(Mth.clamp(t, 0, 1));
+			return turn.getNormal(Math.clamp(t, 0, 1));
 		}
 		if (trackGraph != null && (node1.location.yOffsetPixels != 0 || node2.location.yOffsetPixels != 0)) {
 			Vec3 normalSmoothed = getNormalSmoothed(trackGraph, t);

@@ -6,11 +6,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.mojang.blaze3d.platform.Window;
 import com.simibubi.create.Create;
 import com.simibubi.create.compat.trainmap.XaeroTrainMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.util.Mth;
 import xaero.map.gui.GuiMapSwitching;
 
 /**
@@ -22,12 +24,10 @@ public class XaeroMapSwitchingMixin {
 	@Unique
 	private static boolean create$failedToRenderTrainMap;
 
-	@Inject(method = "renderText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/Minecraft;IIII)V", at = @At("RETURN"), require = 0)
+	@Inject(method = "renderText(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/Minecraft;II)V", at = @At("RETURN"), require = 0)
 	private void renderTrainMap(
 		GuiGraphicsExtractor graphics,
 		Minecraft minecraft,
-		int mouseX,
-		int mouseY,
 		int width,
 		int height,
 		CallbackInfo ci
@@ -36,6 +36,9 @@ public class XaeroMapSwitchingMixin {
 			return;
 		}
 		try {
+			Window window = minecraft.getWindow();
+			int mouseX = Mth.floor(minecraft.mouseHandler.getScaledXPos(window));
+			int mouseY = Mth.floor(minecraft.mouseHandler.getScaledYPos(window));
 			XaeroTrainMap.onRender(graphics, mouseX, mouseY);
 		} catch (Throwable e) {
 			Create.LOGGER.error("Failed to render Xaero's World Map train map integration:", e);

@@ -56,7 +56,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-
 public class FactoryPanelRenderer implements BlockEntityRenderer<FactoryPanelBlockEntity, FactoryPanelRenderState> {
 	protected final ItemModelResolver itemModelManager;
 	protected final TextureAtlasSprite sprite;
@@ -239,7 +238,7 @@ public class FactoryPanelRenderer implements BlockEntityRenderer<FactoryPanelBlo
 		}
 		state.model = model.cardinalLighting(cardinalLighting).light(LightCoordsUtil.FULL_BRIGHT).extractRenderState();
 		glow = (float) (1 - 2 * Math.pow(glow - 0.75f, 2));
-		glow = Mth.clamp(glow, -1, 1);
+		glow = Math.clamp(glow, -1, 1);
 		int color = (int) (200 * glow);
 		state.glow = model.cardinalLighting(cardinalLighting).light(LightCoordsUtil.FULL_BRIGHT)
 			.color(color, color, color, 255).extractRenderState();

@@ -26,7 +26,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -127,16 +127,17 @@ public class TrackBlockItem extends BlockItem {
 			player.setItemInHand(pContext.getHand(), stack);
 		}
 
-		SoundType soundtype = state.getSoundType();
+		BlockPos placedPos = pos;
+		BlockSoundSet soundtype = state.getSounds(level);
 		if (soundtype != null) {
-			level.playSound(
+			soundtype.placeSound().ifPresent(sound -> level.playSound(
 				null,
-				pos,
-				soundtype.getPlaceSound(),
+				placedPos,
+				sound,
 				SoundSource.BLOCKS,
-				(soundtype.getVolume() + 1.0F) / 2.0F,
-				soundtype.getPitch() * 0.8F
-			);
+				(soundtype.volume() + 1.0F) / 2.0F,
+				soundtype.pitch() * 0.8F
+			));
 		}
 
 		return InteractionResult.SUCCESS;

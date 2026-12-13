@@ -31,7 +31,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -58,7 +57,7 @@ public class SchematicAndQuillHandler {
 			return false;
 		}
 		if (secondPos == null) {
-			range = (int) Mth.clamp(range + delta, 1, 100);
+			range = (int) Math.clamp(range + delta, 1, 100);
 		}
 		if (selectedFace == null) {
 			return true;

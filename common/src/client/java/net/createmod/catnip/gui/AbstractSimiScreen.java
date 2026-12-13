@@ -86,6 +86,14 @@ public abstract class AbstractSimiScreen extends Screen {
 		}
 	}
 
+	/**
+	 * Adds something that only draws, such as a tooltip area, without making it clickable or focusable.
+	 */
+	protected <R extends Renderable> R addRenderableOnly(R renderable) {
+		renderables.add(renderable);
+		return renderable;
+	}
+
 	protected void removeWidgets(GuiEventListener... widgets) {
 		for (GuiEventListener widget : widgets) {
 			removeWidget(widget);
@@ -99,7 +107,10 @@ public abstract class AbstractSimiScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float partialTicks = graphics.partialTicks();
 		partialTicks = NavigatableSimiScreen.currentlyRenderingPreviousScreen ? 0 :
 			AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 		Matrix3x2fStack poseStack = graphics.pose();
@@ -112,7 +123,7 @@ public abstract class AbstractSimiScreen extends Screen {
 		renderWindow(graphics, mouseX, mouseY, partialTicks);
 
 		for (Renderable renderable : getRenderables()) {
-			renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			renderable.extractRenderState(graphics);
 		}
 
 		renderWindowForeground(graphics, mouseX, mouseY, partialTicks);

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -130,15 +130,15 @@ public class PlacementOffset {
 		}
 
 		world.setBlockAndUpdate(newPos, newState);
-		SoundType soundtype = newState.getSoundType();
-		world.playSound(
+		BlockSoundSet soundtype = newState.getSounds(world);
+		soundtype.placeSound().ifPresent(sound -> world.playSound(
 			null,
 			newPos,
-			soundtype.getPlaceSound(),
+			sound,
 			SoundSource.BLOCKS,
-			(soundtype.getVolume() + 1.0F) / 2.0F,
-			soundtype.getPitch() * 0.8F
-		);
+			(soundtype.volume() + 1.0F) / 2.0F,
+			soundtype.pitch() * 0.8F
+		));
 		world.gameEvent(GameEvent.BLOCK_PLACE, newPos, GameEvent.Context.of(player, newState));
 
 		player.awardStat(Stats.ITEM_USED.get(blockItem));

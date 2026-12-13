@@ -89,7 +89,7 @@ public class PotatoCannonModel implements ItemModel {
 					inMainHand ^ leftHanded,
 					AnimationTickHolder.getPartialTicks()
 				);
-				angle += 360 * Mth.clamp(speed * 5, 0, 1);
+				angle += 360 * Math.clamp(speed * 5, 0, 1);
 			}
 		}
 		Matrix4f pose = cogLayer.localTransform;

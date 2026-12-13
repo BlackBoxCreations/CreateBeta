@@ -30,7 +30,7 @@ public class FluidReactions {
 		Fluid pf = FluidHelper.convertToStill(pipeFluid);
 		Fluid wf = worldFluid.getType();
 
-		BlockState state = AllFlowCollision.Spill.get(new AllFlowCollision.SpillEntry(wf, pf));
+		BlockState state = AllFlowCollision.Spill.get(new AllFlowCollision.SpillEntry(wf, !worldFluid.isSource(), pf));
 		if (state != null) {
 			level.setBlockAndUpdate(pos, state);
 		}

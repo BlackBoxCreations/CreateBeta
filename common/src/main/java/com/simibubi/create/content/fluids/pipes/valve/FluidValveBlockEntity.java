@@ -15,7 +15,6 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -62,7 +61,7 @@ public class FluidValveBlockEntity extends KineticBlockEntity {
 	}
 
 	private float getChaseSpeed() {
-		return Mth.clamp(Math.abs(getSpeed()) / 16 / 20, 0, 1);
+		return Math.clamp(Math.abs(getSpeed()) / 16 / 20, 0, 1);
 	}
 
 	@Override

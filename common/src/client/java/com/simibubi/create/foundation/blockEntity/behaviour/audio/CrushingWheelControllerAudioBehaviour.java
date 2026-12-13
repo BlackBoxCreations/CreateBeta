@@ -4,8 +4,6 @@ import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock
 import com.simibubi.create.foundation.sound.SoundScapes;
 import com.simibubi.create.foundation.sound.SoundScapes.AmbienceGroup;
 
-import net.minecraft.util.Mth;
-
 public class CrushingWheelControllerAudioBehaviour extends AudioBehaviour<CrushingWheelControllerBlockEntity> {
 	public CrushingWheelControllerAudioBehaviour(CrushingWheelControllerBlockEntity be) {
 		super(be);
@@ -16,7 +14,7 @@ public class CrushingWheelControllerAudioBehaviour extends AudioBehaviour<Crushi
 		if (!blockEntity.isOccupied() || blockEntity.crushingspeed == 0) {
 			return;
 		}
-		float pitch = Mth.clamp(blockEntity.crushingspeed / 256.0f + 0.45f, 0.85f, 1.0f);
+		float pitch = Math.clamp(blockEntity.crushingspeed / 256.0f + 0.45f, 0.85f, 1.0f);
 		if (blockEntity.entityUUID == null && blockEntity.inventory.getItem(0).isEmpty()) {
 			return;
 		}

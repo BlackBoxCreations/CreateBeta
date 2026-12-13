@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
@@ -57,7 +56,7 @@ public class BlazeBurnerHandler {
 
 		if (!heater.isCreative() && heater.activeFuel != FuelType.SPECIAL) {
 			heater.activeFuel = FuelType.NORMAL;
-			heater.remainingBurnTime = Mth.clamp(
+			heater.remainingBurnTime = Math.clamp(
 				heater.remainingBurnTime + 80,
 				0,
 				BlazeBurnerBlockEntity.MAX_HEAT_CAPACITY

@@ -23,13 +23,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class TrainHUD {
 	static LerpedFloat displayedSpeed = LerpedFloat.linear();
@@ -63,7 +63,7 @@ public class TrainHUD {
 
 		Train train = carriage.train;
 		double value = Math.abs(train.speed) / (train.maxSpeed() * AllConfigs.server().trains.manualTrainSpeedModifier.getF());
-		value = Mth.clamp(value + 0.05f, 0, 1);
+		value = Math.clamp(value + 0.05f, 0, 1);
 
 		displayedSpeed.chase((int) (value * 18) / 18.0f, 0.5f, Chaser.EXP);
 		displayedSpeed.tickChaser();
@@ -140,7 +140,7 @@ public class TrainHUD {
 		int h = AllGuiTextures.TRAIN_HUD_SPEED.getHeight();
 
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			AllGuiTextures.TRAIN_HUD_SPEED.location,
 			0,
 			0,
@@ -161,7 +161,7 @@ public class TrainHUD {
 			AllGuiTextures.TRAIN_PROMPT_L.render(guiGraphics, -3, 0);
 			AllGuiTextures.TRAIN_PROMPT_R.render(guiGraphics, promptSize, 0);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				AllGuiTextures.TRAIN_PROMPT.location,
 				0,
 				0,
@@ -189,7 +189,7 @@ public class TrainHUD {
 		w = (int) (AllGuiTextures.TRAIN_HUD_THROTTLE.getWidth() * (1 - displayedThrottle.getValue(partialTicks)));
 		int invW = AllGuiTextures.TRAIN_HUD_THROTTLE.getWidth() - w;
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			AllGuiTextures.TRAIN_HUD_THROTTLE.location,
 			invW,
 			0,
@@ -245,7 +245,7 @@ public class TrainHUD {
 		}
 
 		double prevThrottle = editedThrottle == null ? carriage.train.throttle : editedThrottle;
-		editedThrottle = Mth.clamp(prevThrottle + (delta > 0 ? 1 : -1) / 18.0f, 1 / 18.0f, 1);
+		editedThrottle = Math.clamp(prevThrottle + (delta > 0 ? 1 : -1) / 18.0f, 1 / 18.0f, 1);
 		return true;
 	}
 

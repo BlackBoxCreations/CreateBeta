@@ -33,6 +33,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.commands.CommandPermissionLevels;
 
 /**
  * Like vanilla's clone, but it brings the super glue along. With {@code skipBlocks} it only copies the glue.
@@ -44,7 +45,7 @@ public class CloneCommand {
 	);
 
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("clone").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		return Commands.literal("clone").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("begin", BlockPosArgument.blockPos())
 				.then(Commands.argument("end", BlockPosArgument.blockPos())
 					.then(Commands.argument("destination", BlockPosArgument.blockPos())

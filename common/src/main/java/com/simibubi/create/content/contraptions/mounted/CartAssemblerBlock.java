@@ -308,7 +308,7 @@ public class CartAssemblerBlock extends BaseRailBlock implements IBE<CartAssembl
 			).forEach(itemStack -> player.getInventory().placeItemBackInInventory(itemStack, Prediction.SERVER_ONLY));
 		}
 		if (world instanceof ServerLevel) {
-			state.spawnAfterBreak((ServerLevel) world, pos, ItemStack.EMPTY, true);
+			state.spawnAfterBreak((ServerLevel) world, pos, ItemStack.EMPTY, true, null);
 		}
 		world.setBlockAndUpdate(pos, getRailBlock(state));
 		return InteractionResult.SUCCESS;

@@ -50,7 +50,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
-
 public class AllDataComponents {
 	public static final DataComponentType<Integer> FLUID_MAX_CAPACITY = register(
 		"fluid_max_capacity",
@@ -100,7 +99,7 @@ public class AllDataComponents {
 	public static final DataComponentType<BlockState> SHAPER_BLOCK_USED = register(
 		"shaper_block_used",
 		builder -> builder.persistent(BlockState.CODEC)
-			.networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY))
+			.networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byIdOrThrow, Block.BLOCK_STATE_REGISTRY::getIdOrThrow))
 	);
 
 	public static final DataComponentType<Boolean> SHAPER_SWAP = register(

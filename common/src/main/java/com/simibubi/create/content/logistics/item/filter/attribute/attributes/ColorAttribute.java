@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import com.mojang.serialization.MapCodec;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.level.Level;
+
+import org.jspecify.annotations.Nullable;
 
 public record ColorAttribute(DyeColor color) implements ItemAttribute {
 	public static final MapCodec<ColorAttribute> CODEC = DyeColor.CODEC.xmap(ColorAttribute::new, ColorAttribute::color)
@@ -61,9 +64,18 @@ public record ColorAttribute(DyeColor color) implements ItemAttribute {
 
 	private static Collection<DyeColor> getFireworkStarColors(FireworkExplosion explosion) {
 		Set<DyeColor> colors = new HashSet<>();
-		Arrays.stream(explosion.colors().toIntArray()).mapToObj(DyeColor::byFireworkColor).forEach(colors::add);
-		Arrays.stream(explosion.fadeColors().toIntArray()).mapToObj(DyeColor::byFireworkColor).forEach(colors::add);
+		Arrays.stream(explosion.colors().toIntArray()).mapToObj(ColorAttribute::byFireworkTint).filter(Objects::nonNull).forEach(colors::add);
+		Arrays.stream(explosion.fadeColors().toIntArray()).mapToObj(ColorAttribute::byFireworkTint).filter(Objects::nonNull).forEach(colors::add);
 		return colors;
+	}
+
+	private static @Nullable DyeColor byFireworkTint(int tint) {
+		for (DyeColor color : DyeColor.values()) {
+			if (FireworkExplosion.defaultFireworkTint(color) == tint) {
+				return color;
+			}
+		}
+		return null;
 	}
 
 	@Override

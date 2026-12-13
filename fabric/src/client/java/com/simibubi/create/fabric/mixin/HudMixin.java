@@ -10,7 +10,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.trains.TrainHUD;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -22,14 +21,13 @@ public class HudMixin {
 	@Final
 	private Minecraft minecraft;
 
-	@WrapOperation(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;nextContextualInfoState()Lnet/minecraft/client/gui/Hud$ContextualInfo;"))
+	@WrapOperation(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;nextContextualInfoState()Lnet/minecraft/client/gui/Hud$ContextualInfo;"))
 	private ContextualInfo renderMainHud(
 		Hud instance,
 		Operation<ContextualInfo> original,
-		@Local(argsOnly = true) GuiGraphicsExtractor graphics,
-		@Local(argsOnly = true) DeltaTracker deltaTracker
+		@Local(argsOnly = true) GuiGraphicsExtractor graphics
 	) {
-		if (TrainHUD.renderOverlay(minecraft, graphics, deltaTracker)) {
+		if (TrainHUD.renderOverlay(minecraft, graphics, graphics.deltaTracker())) {
 			return ContextualInfo.EMPTY;
 		}
 		return original.call(instance);

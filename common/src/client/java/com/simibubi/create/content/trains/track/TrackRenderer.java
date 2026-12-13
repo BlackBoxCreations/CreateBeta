@@ -157,7 +157,7 @@ public class TrackRenderer implements BlockEntityRenderer<TrackBlockEntity, Trac
 			signum = yawPitchNormal.distanceToSqr(normal) < 0.5f ? -1 : 1;
 		}
 		double dot = diff.cross(normal).normalize().dot(yawPitchNormal);
-		double roll = Math.acos(Mth.clamp(dot, -1, 1)) * signum;
+		double roll = Math.acos(Math.clamp(dot, -1, 1)) * signum;
 		return new Vec3(pitch, yaw, roll);
 	}
 

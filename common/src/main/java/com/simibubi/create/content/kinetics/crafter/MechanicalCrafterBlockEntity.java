@@ -296,7 +296,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 		if (getSpeed() == 0) {
 			return 0;
 		}
-		return Mth.clamp((int) Math.abs(getSpeed()), 4, 250);
+		return Math.clamp((int) Math.abs(getSpeed()), 4, 250);
 	}
 
 	@Override

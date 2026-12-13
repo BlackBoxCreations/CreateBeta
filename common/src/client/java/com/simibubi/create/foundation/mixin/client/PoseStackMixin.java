@@ -1,24 +1,14 @@
 package com.simibubi.create.foundation.mixin.client;
 
-import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.infrastructure.pose.PoseStackAffineExtension;
 
-import dev.engine_room.flywheel.impl.extension.PoseStackExtension;
-import dev.engine_room.flywheel.lib.transform.PoseTransformStack;
-
+/**
+ * Gives every pose stack the rotate helpers at runtime. The class tweaker only injects the interface for the compiler
+ * on NeoForge, so without this the released NeoForge jar throws NoSuchMethodError the first time one is called.
+ */
 @Mixin(PoseStack.class)
-public class PoseStackMixin implements PoseStackExtension {
-	@Unique
-	private PoseTransformStack flywheel$wrapper;
-
-	@Override
-	public @NonNull PoseTransformStack flywheel$transformStack() {
-		if (flywheel$wrapper == null) {
-			flywheel$wrapper = new PoseTransformStack((PoseStack) (Object) this);
-		}
-		return flywheel$wrapper;
-	}
+public abstract class PoseStackMixin implements PoseStackAffineExtension {
 }

@@ -2,7 +2,7 @@ package dev.engine_room.flywheel.api.material;
 
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 
@@ -17,7 +17,7 @@ public interface Material {
 
 	Identifier texture();
 
-	AbstractTexture gpuTexture();
+	TextureHandle gpuTexture();
 
 	default void prepareTexture(TextureManager textureManager) {
 	}

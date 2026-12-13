@@ -21,17 +21,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.commands.CommandPermissionLevels;
 
 /**
  * Removes a train or teleports to it, by id. {@code /create trains} links here from its buttons.
  */
 public class TrainCommand {
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("train").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		return Commands.literal("train").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("remove").then(Commands.argument("train", UuidArgument.uuid())
 				.executes(ctx -> runDelete(ctx.getSource(), UuidArgument.getUuid(ctx, "train")))))
 			.then(Commands.literal("tp").then(Commands.argument("train", UuidArgument.uuid())
-				.requires(CommandSourceStack::isPlayer)
 				.executes(ctx -> runTeleport(ctx.getSource(), UuidArgument.getUuid(ctx, "train")))));
 	}
 

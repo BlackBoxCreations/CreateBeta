@@ -284,7 +284,7 @@ public class CouplingRenderer {
 		int color = Color.mixColors(
 			0xabf0e9,
 			0xee8572,
-			(float) Mth.clamp(
+			(float) Math.clamp(
 				Math.abs(first.getCouplingLength(true) - connectedCenter.distanceTo(mainCenter)) * 8,
 				0,
 				1

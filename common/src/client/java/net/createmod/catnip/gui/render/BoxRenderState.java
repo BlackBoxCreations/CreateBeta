@@ -4,13 +4,12 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public record BoxRenderState(Matrix3x2f pose, float x, float y, float width, float height, int f, int c1Red,
 							 int c1Green, int c1Blue, int c1Alpha, int c2Red, int c2Green, int c2Blue, int c2Alpha,
@@ -51,8 +50,8 @@ public record BoxRenderState(Matrix3x2f pose, float x, float y, float width, flo
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return RenderPipelines.DEBUG_QUADS;
+	public GuiPipeline pipeline() {
+		return GuiPipeline.DEFAULT;
 	}
 
 	@Override

@@ -25,7 +25,6 @@ import com.simibubi.create.content.contraptions.ContraptionCollider;
 import com.simibubi.create.content.contraptions.ContraptionHandler;
 import com.simibubi.create.content.contraptions.ContraptionHandlerClient;
 import com.simibubi.create.content.trains.CameraDistanceModifier;
-import com.simibubi.create.infrastructure.fluids.FluidInteractionPredicate;
 
 import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.core.BlockPos;
@@ -34,7 +33,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -56,21 +54,10 @@ public abstract class EntityMixin {
 	@Shadow
 	private EntityDimensions dimensions;
 	@Shadow
-	@Final
-	private EntityFluidInteraction fluidInteraction;
-
-	@Shadow
 	protected abstract void playStepSound(BlockPos pos, BlockState blockState);
 
 	@Shadow
 	protected abstract float nextStep();
-
-	@Inject(method = "doWaterSplashEffect()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(D)I"), cancellable = true)
-	private void cancelEffect(CallbackInfo ci) {
-		if (((FluidInteractionPredicate) fluidInteraction).create$inModFluid()) {
-			ci.cancel();
-		}
-	}
 
 	@Unique
 	private Stream<AbstractContraptionEntity> create$getIntersectionContraptionsStream() {

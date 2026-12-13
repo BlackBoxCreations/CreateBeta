@@ -65,9 +65,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -155,7 +155,7 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 	}
 
 	@Override
-	public void spawnAfterBreak(BlockState state, ServerLevel worldIn, BlockPos pos, ItemStack p_220062_4_, boolean b) {
+	public void spawnAfterBreak(BlockState state, ServerLevel worldIn, BlockPos pos, ItemStack tool, boolean dropExperience, @Nullable Entity breaker) {
 		BeltBlockEntity controllerBE = BeltHelper.getControllerBE(worldIn, pos);
 		if (controllerBE != null) {
 			controllerBE.getInventory().ejectAll();
@@ -279,7 +279,7 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		boolean isShaft = AllItems.SHAFT.isIn(stack);
 		boolean isDye = stack.is(AllItemTags.DYES.tag);
 		boolean hasWater = !stack.isEmpty() && GenericItemEmptying.emptyItem(level, stack, true).getFirst().getFluid()
-			.isSame(Fluids.WATER);
+			== Fluids.WATER;
 		boolean isHand = stack.isEmpty() && hand == InteractionHand.MAIN_HAND;
 
 		if (isDye || hasWater) {
@@ -362,15 +362,15 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 			withBlockEntityDo(level, pos, be -> be.setCasingType(CasingType.BRASS));
 			updateCoverProperty(level, pos, level.getBlockState(pos));
 
-			SoundType soundType = AllBlocks.BRASS_CASING.getDefaultState().getSoundType();
-			level.playSound(
+			BlockSoundSet soundType = AllBlocks.BRASS_CASING.getDefaultState().getSounds(level);
+			soundType.placeSound().ifPresent(sound -> level.playSound(
 				null,
 				pos,
-				soundType.getPlaceSound(),
+				sound,
 				SoundSource.BLOCKS,
-				(soundType.getVolume() + 1.0F) / 2.0F,
-				soundType.getPitch() * 0.8F
-			);
+				(soundType.volume() + 1.0F) / 2.0F,
+				soundType.pitch() * 0.8F
+			));
 
 			return InteractionResult.SUCCESS;
 		}
@@ -379,15 +379,15 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 			withBlockEntityDo(level, pos, be -> be.setCasingType(CasingType.ANDESITE));
 			updateCoverProperty(level, pos, level.getBlockState(pos));
 
-			SoundType soundType = AllBlocks.ANDESITE_CASING.getDefaultState().getSoundType();
-			level.playSound(
+			BlockSoundSet soundType = AllBlocks.ANDESITE_CASING.getDefaultState().getSounds(level);
+			soundType.placeSound().ifPresent(sound -> level.playSound(
 				null,
 				pos,
-				soundType.getPlaceSound(),
+				sound,
 				SoundSource.BLOCKS,
-				(soundType.getVolume() + 1.0F) / 2.0F,
-				soundType.getPitch() * 0.8F
-			);
+				(soundType.volume() + 1.0F) / 2.0F,
+				soundType.pitch() * 0.8F
+			));
 
 			return InteractionResult.SUCCESS;
 		}

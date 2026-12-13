@@ -12,7 +12,6 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -81,10 +80,10 @@ public class NozzleBlockEntity extends SmartBlockEntity {
 		Vec3 center = VecHelper.getCenterOf(worldPosition);
 		if (level.isClientSide() && range != 0) {
 			if (level.getRandom()
-				.nextInt(Mth.clamp(AllConfigs.server().kinetics.fanPushDistance.get() - (int) range, 1, 10)) == 0) {
+				.nextInt(Math.clamp(AllConfigs.server().kinetics.fanPushDistance.get() - (int) range, 1, 10)) == 0) {
 				Vec3 start = VecHelper.offsetRandomly(center, level.getRandom(), pushing ? 1 : range / 2);
 				Vec3 motion = center.subtract(start).normalize()
-					.scale(Mth.clamp(range * (pushing ? 0.025f : 1.0f), 0, 0.5f) * (pushing ? -1 : 1));
+					.scale(Math.clamp(range * (pushing ? 0.025f : 1.0f), 0, 0.5f) * (pushing ? -1 : 1));
 				level.addParticle(ParticleTypes.POOF, start.x, start.y, start.z, motion.x, motion.y, motion.z);
 			}
 		}

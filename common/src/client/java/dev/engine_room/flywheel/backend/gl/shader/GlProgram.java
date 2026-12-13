@@ -10,9 +10,9 @@ import org.joml.Matrix4fc;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 
 import dev.engine_room.flywheel.backend.gl.GlObject;
+import dev.engine_room.flywheel.backend.gl.GlStateTracker;
 import dev.engine_room.flywheel.backend.gl.GlTextureUnit;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -27,11 +27,11 @@ public class GlProgram extends GlObject {
 	}
 
 	public void bind() {
-		GlStateManager._glUseProgram(handle());
+		GlStateTracker.useProgram(handle());
 	}
 
 	public static void unbind() {
-		GlStateManager._glUseProgram(0);
+		GlStateTracker.useProgram(0);
 	}
 
 	public void setFloat(String glslName, float value) {

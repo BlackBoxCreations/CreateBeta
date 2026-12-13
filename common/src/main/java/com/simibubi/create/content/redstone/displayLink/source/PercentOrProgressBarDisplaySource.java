@@ -9,7 +9,6 @@ import com.simibubi.create.content.trains.display.FlapDisplaySection;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
 public abstract class PercentOrProgressBarDisplaySource extends NumericSingleLineDisplaySource {
@@ -36,7 +35,7 @@ public abstract class PercentOrProgressBarDisplaySource extends NumericSingleLin
 			length = sizeForWideChars(length);
 		}
 
-		float currentLevel = Mth.clamp(rawProgress, 0, 1);
+		float currentLevel = Math.clamp(rawProgress, 0, 1);
 		int filledLength = (int) (currentLevel * length);
 
 		if (length < 1) {
@@ -49,7 +48,7 @@ public abstract class PercentOrProgressBarDisplaySource extends NumericSingleLin
 	}
 
 	protected MutableComponent formatNumeric(DisplayLinkContext context, Float currentLevel) {
-		return Component.literal(Mth.clamp((int) (currentLevel * 100), 0, 100) + "%");
+		return Component.literal(Math.clamp((int) (currentLevel * 100), 0, 100) + "%");
 	}
 
 	@Nullable

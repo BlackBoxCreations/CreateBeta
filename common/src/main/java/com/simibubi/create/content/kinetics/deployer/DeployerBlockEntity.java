@@ -193,7 +193,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 	}
 
 	public int getTimerSpeed() {
-		return (int) (getSpeed() == 0 ? 0 : Mth.clamp(Math.abs(getSpeed() * 2), 8, 512));
+		return (int) (getSpeed() == 0 ? 0 : Math.clamp(Math.abs(getSpeed() * 2), 8, 512));
 	}
 
 	@Override

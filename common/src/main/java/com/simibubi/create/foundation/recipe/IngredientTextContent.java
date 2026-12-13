@@ -31,7 +31,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 
-
 public class IngredientTextContent implements ComponentContents {
 	public static final String ID = Create.ID + ":ingredient_text";
 	private static final Codec<TagKey<Item>> TAG_CODEC = TagKey.hashedCodec(Registries.ITEM);
@@ -40,7 +39,7 @@ public class IngredientTextContent implements ComponentContents {
 		@Override
 		public <T> DataResult<Pair<Ingredient, T>> decode(DynamicOps<T> ops, T input) {
 			if (ops instanceof RegistryOps<T> registryOps) {
-				Optional<HolderGetter<Item>> entryLookup = registryOps.getter(Registries.ITEM);
+				Optional<? extends HolderGetter<Item>> entryLookup = registryOps.getter(Registries.ITEM);
 				if (entryLookup.isPresent()) {
 					DataResult<Pair<TagKey<Item>, T>> tag = TAG_CODEC.decode(ops, input);
 					if (tag.isSuccess()) {
@@ -97,19 +96,19 @@ public class IngredientTextContent implements ComponentContents {
 	}
 
 	@Override
-	public <T> Optional<T> visit(FormattedText.ContentConsumer<T> visitor) {
+	public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> visitor) {
 		if (name != null) {
-			return name.visit(visitor);
+			return name.visitUnbounded(visitor);
 		}
-		return findName().flatMap(text -> text.visit(visitor));
+		return findName().flatMap(text -> text.visitUnbounded(visitor));
 	}
 
 	@Override
-	public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> visitor, Style style) {
+	public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> visitor, Style style) {
 		if (name != null) {
-			return name.visit(visitor, style);
+			return name.visitUnbounded(visitor, style);
 		}
-		return findName().flatMap(text -> text.visit(visitor, style));
+		return findName().flatMap(text -> text.visitUnbounded(visitor, style));
 	}
 
 	private Optional<Component> findName() {

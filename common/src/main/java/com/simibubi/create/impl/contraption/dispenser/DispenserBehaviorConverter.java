@@ -1,5 +1,7 @@
 package com.simibubi.create.impl.contraption.dispenser;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllTags.AllItemTags;
@@ -9,14 +11,15 @@ import com.simibubi.create.api.contraption.dispenser.MountedDispenseBehavior;
 import com.simibubi.create.api.contraption.dispenser.MountedProjectileDispenseBehavior;
 import com.simibubi.create.api.registry.SimpleRegistry;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.foundation.mixin.DispenserBlockAccessor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -24,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
@@ -34,17 +36,14 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 
 	@Override
 	@Nullable
-	@SuppressWarnings("deprecation")
 	public MountedDispenseBehavior get(Item item, Level world) {
-		DispenseItemBehavior vanilla = ((DispenserBlockAccessor) Blocks.DISPENSER).create$getDispenseMethod(
-			world,
-			item.getDefaultInstance()
-		);
-		if (vanilla == null) {
+		Holder<List<DispenseBehavior>> behaviors = item.getDefaultInstance().get(DataComponents.DISPENSE_BEHAVIOR);
+		if (behaviors == null) {
 			return null;
 		}
 
-		if (vanilla.getClass() == DefaultDispenseItemBehavior.class) {
+		List<DispenseBehavior> vanilla = behaviors.value();
+		if (vanilla.isEmpty() || vanilla.stream().allMatch(DropItemDispenseBehavior.class::isInstance)) {
 			return null;
 		}
 
@@ -52,7 +51,7 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 			return null;
 		}
 
-		if (vanilla instanceof ProjectileDispenseBehavior projectile) {
+		if (vanilla.getFirst() instanceof ShootProjectileDispenseBehavior projectile) {
 			return MountedProjectileDispenseBehavior.of(projectile);
 		}
 
@@ -72,10 +71,10 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 
 	private static final class FallbackBehavior extends DefaultMountedDispenseBehavior {
 		private final Item item;
-		private final DispenseItemBehavior wrapped;
+		private final List<DispenseBehavior> wrapped;
 		private boolean hasErrored;
 
-		private FallbackBehavior(Item item, DispenseItemBehavior wrapped) {
+		private FallbackBehavior(Item item, List<DispenseBehavior> wrapped) {
 			this.item = item;
 			this.wrapped = wrapped;
 		}
@@ -98,7 +97,7 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 			BlockSource source = new BlockSource(serverLevel, pos, state, null);
 
 			try {
-				return wrapped.dispense(source, stack.copy());
+				return DispenseBehavior.dispense(wrapped, source, stack.copy());
 			} catch (NullPointerException e) {
 				Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
 				String message = "Error dispensing item '" + itemId + "' from contraption, not doing that anymore";

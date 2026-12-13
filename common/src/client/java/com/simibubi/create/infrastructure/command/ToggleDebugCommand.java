@@ -1,30 +1,31 @@
 package com.simibubi.create.infrastructure.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.simibubi.create.content.kinetics.KineticDebugger;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.commands.arguments.BooleanArgument;
 
 public class ToggleDebugCommand {
-	public static LiteralArgumentBuilder<ClientSuggestionProvider> register() {
+	public static LiteralArgumentBuilder<ClientSuggestionContext> register() {
 		return ClientCommand.literal(
 			"rainbowDebug", context -> {
 				Component text = Component.literal("Rainbow Debug Utility is currently: ")
 					.append(boolToText(KineticDebugger.rainbowDebug));
-				context.getSource().minecraft.gui.chatListener().handleSystemMessage(text, false);
+				Minecraft.getInstance().gui.chatListener().handleSystemMessage(text, false);
 				return Command.SINGLE_SUCCESS;
 			}
 		).then(ClientCommand.argument(
-			"status", BoolArgumentType.bool(), context -> {
-				KineticDebugger.rainbowDebug = BoolArgumentType.getBool(context, "status");
+			"status", BooleanArgument.bool(), context -> {
+				KineticDebugger.rainbowDebug = BooleanArgument.getBool(context, "status");
 				Component text = boolToText(KineticDebugger.rainbowDebug).append(Component.literal(
 					" Rainbow Debug Utility").withStyle(ChatFormatting.WHITE));
-				context.getSource().minecraft.gui.chatListener().handleSystemMessage(text, false);
+				Minecraft.getInstance().gui.chatListener().handleSystemMessage(text, false);
 				return Command.SINGLE_SUCCESS;
 			}
 		));

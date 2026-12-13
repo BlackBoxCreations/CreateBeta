@@ -51,6 +51,7 @@ public abstract class MinecraftServerMixin {
 		LevelLoadListener levelLoadListener,
 		boolean propagatesCrashes,
 		NotificationManager notificationManager,
+		long minRekeyTimeMs,
 		CallbackInfo ci
 	) {
 		if ((Object) this instanceof DedicatedServer) {

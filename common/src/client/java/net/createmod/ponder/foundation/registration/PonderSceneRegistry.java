@@ -153,7 +153,7 @@ public class PonderSceneRegistry implements SceneRegistryAccess {
 		if (optionalResource.isEmpty()) {
 			Ponder.LOGGER.error("Ponder schematic missing: " + location1);
 
-			return new StructureTemplate();
+			return StructureTemplate.load(BuiltInRegistries.BLOCK, new CompoundTag());
 		}
 
 		Resource resource = optionalResource.get();
@@ -163,14 +163,12 @@ public class PonderSceneRegistry implements SceneRegistryAccess {
 			Ponder.LOGGER.error("Failed to read ponder schematic: " + location1, e);
 		}
 
-		return new StructureTemplate();
+		return StructureTemplate.load(BuiltInRegistries.BLOCK, new CompoundTag());
 	}
 
 	public static StructureTemplate loadSchematic(InputStream resourceStream) throws IOException {
-		StructureTemplate t = new StructureTemplate();
 		DataInputStream stream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(resourceStream)));
 		CompoundTag nbt = NbtIo.read(stream, NbtAccounter.create(0x20000000L));
-		t.load(BuiltInRegistries.BLOCK, nbt);
-		return t;
+		return StructureTemplate.load(BuiltInRegistries.BLOCK, nbt);
 	}
 }

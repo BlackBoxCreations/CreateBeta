@@ -141,7 +141,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 			state = state.cycle(property);
 		}
 
-		offset = Mth.clamp(offset, 0, states.size() - 1);
+		offset = Math.clamp(offset, 0, states.size() - 1);
 		selectedStateIndex = offset == 0 ? 0 : states.size() - offset;
 	}
 
@@ -368,7 +368,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
 		Color color = BACKGROUND_COLOR.scaleAlpha(Math.min(
 			1,
 			(ticksOpen + AnimationTickHolder.getPartialTicks()) / 20.0f

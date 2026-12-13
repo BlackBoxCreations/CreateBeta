@@ -18,7 +18,7 @@ import com.mojang.renderpearl.backend.opengl.GlConst;
 import com.mojang.renderpearl.backend.opengl.GlDevice;
 import com.mojang.renderpearl.backend.opengl.GlSampler;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
+import com.mojang.renderpearl.backend.opengl.GlTextureView;
 import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 
 import dev.engine_room.flywheel.backend.NoiseTextures;
@@ -26,6 +26,7 @@ import dev.engine_room.flywheel.backend.Samplers;
 import dev.engine_room.flywheel.backend.compile.OitPrograms;
 import dev.engine_room.flywheel.backend.engine.TextureBinder;
 import dev.engine_room.flywheel.backend.gl.GlCompat;
+import dev.engine_room.flywheel.backend.gl.GlStateTracker;
 import dev.engine_room.flywheel.backend.gl.GlTextureUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -68,21 +69,21 @@ public class OitFramebuffer {
 		maybeResizeFBO(renderTarget.width, renderTarget.height);
 
 		Samplers.COEFFICIENTS.makeActive();
-		GlStateManager._bindTexture(0);
+		gl()._bindTexture(0);
 		GL32.glBindTexture(GL32.GL_TEXTURE_2D_ARRAY, coefficients);
 
 		Samplers.DEPTH_RANGE.makeActive();
-		GlStateManager._bindTexture(depthBounds);
+		gl()._bindTexture(depthBounds);
 
 		Samplers.NOISE.makeActive();
-		GlStateManager._bindTexture(((GlTexture) NoiseTextures.BLUE_NOISE.getTexture()).glId());
-		GL33C.glBindSampler(Samplers.NOISE.number, ((GlSampler) NoiseTextures.BLUE_NOISE.getSampler()).getId());
+		gl()._bindTexture(((GlTextureView) NoiseTextures.BLUE_NOISE.textureView()).glId());
+		GL33C.glBindSampler(Samplers.NOISE.number, ((GlSampler) NoiseTextures.BLUE_NOISE.sampler()).getId());
 
-		GlStateManager._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
+		gl()._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
 		GL32.glFramebufferTexture(
 			GL32.GL_FRAMEBUFFER,
 			GL32.GL_DEPTH_ATTACHMENT,
-			((GlTexture) renderTarget.getDepthTexture()).glId(),
+			((GlTextureView) renderTarget.getDepthTextureView()).glId(),
 			0
 		);
 	}
@@ -91,11 +92,11 @@ public class OitFramebuffer {
 	 * Render out the min and max depth per fragment.
 	 */
 	public void depthRange() {
-		GlStateManager._depthMask(false);
-		GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-		GlStateManager._enableBlend(0);
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
+		gl()._depthMask(false);
+		gl()._colorMask(ColorTargetState.WRITE_ALL);
+		gl()._enableBlend(0);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
 
 		var far = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.depthFar;
 
@@ -110,24 +111,24 @@ public class OitFramebuffer {
 	}
 
 	public static void vanillaDepthRange() {
-		GlStateManager._depthMask(false);
-		GlStateManager._enableBlend(0);
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
+		gl()._depthMask(false);
+		gl()._enableBlend(0);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
 	}
 
 	/**
 	 * Generate the coefficients to the transmittance function.
 	 */
 	public void renderTransmittance() {
-		GlStateManager._depthMask(false);
-		GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-		GlStateManager._enableBlend(0);
-		GlStateManager._enableBlend(1);
-		GlStateManager._enableBlend(2);
-		GlStateManager._enableBlend(3);
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+		gl()._depthMask(false);
+		gl()._colorMask(ColorTargetState.WRITE_ALL);
+		gl()._enableBlend(0);
+		gl()._enableBlend(1);
+		gl()._enableBlend(2);
+		gl()._enableBlend(3);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
 
 		if (GlCompat.SUPPORTS_DSA) {
 			GL46.glNamedFramebufferDrawBuffers(fbo, RENDER_TRANSMITTANCE_DRAW_BUFFERS);
@@ -144,18 +145,13 @@ public class OitFramebuffer {
 	}
 
 	public static void vanillaTransmittance(GpuTextureView depthBoundsCulledTargetView) {
-		GlStateManager._depthMask(false);
-		GlStateManager._enableBlend(0);
-		int oitCoefficientCount = LevelRenderer.OIT_COEFFICIENT_COUNT;
-		if (oitCoefficientCount > 4) {
-			GlStateManager._enableBlend(1);
+		gl()._depthMask(false);
+		gl()._enableBlend(0);
+		for (int i = 1; i < LevelRenderer.OIT_TRANSMITTANCE_TARGET_COUNT; i++) {
+			gl()._enableBlend(i);
 		}
-		if (oitCoefficientCount > 8) {
-			GlStateManager._enableBlend(2);
-			GlStateManager._enableBlend(3);
-		}
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
 		GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
 		TextureBinder.setupTexture(Samplers.DEPTH_RANGE, depthBoundsCulledTargetView, nearestSampler);
 	}
@@ -165,10 +161,10 @@ public class OitFramebuffer {
 	 * function to determine at what depth that occurs and write out to the depth buffer.
 	 */
 	public void renderDepthFromTransmittance() {
-		GlStateManager._depthMask(true);
-		GlStateManager._colorMask(ColorTargetState.WRITE_NONE);
-		GlStateManager._disableBlend(0);
-		GlStateManager._depthFunc(GL32.GL_ALWAYS);
+		gl()._depthMask(true);
+		gl()._colorMask(ColorTargetState.WRITE_NONE);
+		gl()._disableBlend(0);
+		gl()._depthFunc(GL32.GL_ALWAYS);
 
 		if (GlCompat.SUPPORTS_DSA) {
 			GL46.glNamedFramebufferDrawBuffers(fbo, DEPTH_ONLY_DRAW_BUFFERS);
@@ -185,11 +181,11 @@ public class OitFramebuffer {
 	 * Sample the transmittance function and accumulate.
 	 */
 	public void accumulate() {
-		GlStateManager._depthMask(false);
-		GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-		GlStateManager._enableBlend(0);
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+		gl()._depthMask(false);
+		gl()._colorMask(ColorTargetState.WRITE_ALL);
+		gl()._enableBlend(0);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
 
 		if (GlCompat.SUPPORTS_DSA) {
 			GL46.glNamedFramebufferDrawBuffers(fbo, ACCUMULATE_DRAW_BUFFERS);
@@ -206,19 +202,14 @@ public class OitFramebuffer {
 		GpuTextureView depthBoundsCulledTargetView,
 		GpuTextureView[] transmittanceTargetViews
 	) {
-		GlStateManager._depthMask(false);
-		GlStateManager._enableBlend(0);
-		GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-		GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+		gl()._depthMask(false);
+		gl()._enableBlend(0);
+		gl()._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+		gl()._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
 		GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-		TextureBinder.setupTexture(Samplers.COEFF0, transmittanceTargetViews[0], nearestSampler);
-		int oitCoefficientCount = LevelRenderer.OIT_COEFFICIENT_COUNT;
-		if (oitCoefficientCount > 4) {
-			TextureBinder.setupTexture(Samplers.COEFF1, transmittanceTargetViews[1], nearestSampler);
-		}
-		if (oitCoefficientCount > 8) {
-			TextureBinder.setupTexture(Samplers.COEFF2, transmittanceTargetViews[2], nearestSampler);
-			TextureBinder.setupTexture(Samplers.COEFF3, transmittanceTargetViews[3], nearestSampler);
+		GlTextureUnit[] units = {Samplers.COEFF0, Samplers.COEFF1, Samplers.COEFF2, Samplers.COEFF3};
+		for (int i = 0; i < LevelRenderer.OIT_TRANSMITTANCE_TARGET_COUNT; i++) {
+			TextureBinder.setupTexture(units[i], transmittanceTargetViews[i], nearestSampler);
 		}
 		TextureBinder.setupTexture(Samplers.DEPTH_RANGE, depthBoundsCulledTargetView, nearestSampler);
 	}
@@ -231,26 +222,26 @@ public class OitFramebuffer {
 		GlDevice device = (GlDevice) ((FrontendGpuDevice) RenderSystem.getDevice()).backend;
 		int fbo = device.frameBufferCache().getFbo(
 			device.directStateAccess(),
-			Collections.singletonList((GlTexture) mainTarget.getColorTexture()),
-			(GlTexture) mainTarget.getDepthTexture()
+			Collections.singletonList((GlTextureView) mainTarget.getColorTextureView()),
+			(GlTextureView) mainTarget.getDepthTextureView()
 		);
-		GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, fbo);
+		gl()._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, fbo);
 
-		GlStateManager._depthMask(true);
-		GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-		GlStateManager._enableBlend(0);
+		gl()._depthMask(true);
+		gl()._colorMask(ColorTargetState.WRITE_ALL);
+		gl()._enableBlend(0);
 
-		GlStateManager._blendFuncSeparate(
+		gl()._blendFuncSeparate(
 			GlConst.GL_SRC_ALPHA,
 			GlConst.GL_ONE_MINUS_SRC_ALPHA,
 			GlConst.GL_ONE,
 			GlConst.GL_ONE_MINUS_SRC_ALPHA
 		);
 		GL14.glBlendEquation(GL32.GL_FUNC_ADD);
-		GlStateManager._depthFunc(GL32.GL_ALWAYS);
+		gl()._depthFunc(GL32.GL_ALWAYS);
 
 		GlTextureUnit.T0.makeActive();
-		GlStateManager._bindTexture(accumulate);
+		gl()._bindTexture(accumulate);
 
 		GL33C.glBindSampler(GlTextureUnit.T0.number, 0);
 
@@ -261,13 +252,17 @@ public class OitFramebuffer {
 		GL33C.glBindSampler(Samplers.NOISE.number, 0);
 	}
 
+	private static GlStateManager gl() {
+		return GlStateTracker.stateManager();
+	}
+
 	public void delete() {
 		deleteTextures();
 		GL32.glDeleteVertexArrays(vao);
 	}
 
 	private void drawFullscreenQuad() {
-		GlStateManager._glBindVertexArray(vao);
+		GlStateTracker.bindVao(vao);
 
 		GL32.glDrawArrays(GL32.GL_TRIANGLES, 0, 3);
 	}
@@ -287,9 +282,9 @@ public class OitFramebuffer {
 		}
 
 		Samplers.COEFFICIENTS.makeActive();
-		GlStateManager._bindTexture(0);
+		gl()._bindTexture(0);
 		Samplers.DEPTH_RANGE.makeActive();
-		GlStateManager._bindTexture(0);
+		gl()._bindTexture(0);
 	}
 
 	private void maybeResizeFBO(int width, int height) {
@@ -327,7 +322,7 @@ public class OitFramebuffer {
 			accumulate = GL32.glGenTextures();
 
 			GlTextureUnit.T0.makeActive();
-			GlStateManager._bindTexture(0);
+			gl()._bindTexture(0);
 
 			GL32.glBindTexture(GL32.GL_TEXTURE_2D, depthBounds);
 			GL32.glTexImage2D(GL32.GL_TEXTURE_2D, 0, GL32.GL_RG32F, width, height, 0, GL32.GL_RG, GL32.GL_FLOAT, 0);
@@ -367,7 +362,7 @@ public class OitFramebuffer {
 			GL32.glBindTexture(GL32.GL_TEXTURE_2D, 0);
 			GL32.glBindTexture(GL32.GL_TEXTURE_2D_ARRAY, 0);
 
-			GlStateManager._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
+			gl()._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
 
 			GL46.glFramebufferTexture(GL32.GL_FRAMEBUFFER, GL32.GL_COLOR_ATTACHMENT0, depthBounds, 0);
 			GL46.glFramebufferTextureLayer(GL32.GL_FRAMEBUFFER, GL32.GL_COLOR_ATTACHMENT1, coefficients, 0, 0);

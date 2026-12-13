@@ -71,7 +71,7 @@ public class LitBlazeBurnerBlock extends Block implements IWrenchable {
 				level.playSound(
 					player,
 					pos,
-					SoundEvents.SOUL_SAND_PLACE,
+					SoundEvents.SOUL_SAND.placeSound().orElseThrow(),
 					SoundSource.BLOCKS,
 					1.0f,
 					level.getRandom().nextFloat() * 0.4F + 0.8F

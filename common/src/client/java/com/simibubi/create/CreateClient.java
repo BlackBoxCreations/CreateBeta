@@ -11,16 +11,15 @@ import com.simibubi.create.content.trains.GlobalRailwayManager;
 import com.simibubi.create.foundation.ClientResourceReloadListener;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
 import com.simibubi.create.foundation.ponder.CreatePonderPlugin;
-import com.simibubi.create.foundation.utility.CameraAngleAnimationService;
 import com.simibubi.create.infrastructure.config.AllConfigsClient;
 
+import dev.engine_room.flywheel.impl.DebugEntryFlw;
 import dev.engine_room.flywheel.impl.Flywheel;
 import dev.engine_room.vanillin.Vanillin;
 import net.createmod.catnip.render.SuperByteBufferCache;
 import net.createmod.ponder.Ponder;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.resources.Identifier;
-
 
 public class CreateClient {
 	public static SoulPulseEffectHandler SOUL_PULSE_EFFECT_HANDLER;
@@ -33,6 +32,24 @@ public class CreateClient {
 	public static SchematicAndQuillHandler SCHEMATIC_AND_QUILL_HANDLER;
 	public static ZapperRenderHandler ZAPPER_RENDER_HANDLER;
 	public static ClientResourceReloadListener RESOURCE_RELOAD_LISTENER;
+	private static boolean clientContentRegistered;
+
+	/**
+	 * Fills the client registries: renderers, particles, item model codecs and the debug entry. Minecraft 26.4
+	 * closes these before mods get their usual client setup, so each loader calls this from its own registry hook.
+	 * Safe to call more than once.
+	 */
+	public static void registerClientContent() {
+		if (clientContentRegistered) {
+			return;
+		}
+		clientContentRegistered = true;
+		AllModels.registerCodecs();
+		AllEntityRenders.register();
+		AllBlockEntityRenders.register();
+		AllParticleTypesClient.register();
+		DebugEntryFlw.register();
+	}
 
 	public static void initialize() {
 		new Flywheel().onInitializeClient();
@@ -56,8 +73,6 @@ public class CreateClient {
 		AllCTBehaviours.register();
 		AllModels.register();
 		AllPartialModels.register();
-		AllEntityRenders.register();
-		AllBlockEntityRenders.register();
 		AllBlockEntityBehaviours.register();
 		AllEntityBehaviours.register();
 		AllItemTooltips.register();
@@ -72,7 +87,6 @@ public class CreateClient {
 		AllScheduleRenders.register();
 		AllMenuScreens.register();
 		AllPotatoProjectileTransforms.register();
-		CameraAngleAnimationService.register();
 		PonderIndex.addPlugin(new CreatePonderPlugin());
 	}
 

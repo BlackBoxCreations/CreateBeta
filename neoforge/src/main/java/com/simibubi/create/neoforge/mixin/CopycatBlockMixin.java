@@ -1,17 +1,20 @@
 package com.simibubi.create.neoforge.mixin;
 
+import java.util.Optional;
+
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
@@ -28,8 +31,8 @@ public abstract class CopycatBlockMixin extends Block {
 	}
 
 	@Override
-	public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
-		return ((CopycatBlock) (Object) this).getSoundGroup(level, pos);
+	public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+		return CopycatBlock.getMaterial(level, pos).getSounds();
 	}
 
 	@Override

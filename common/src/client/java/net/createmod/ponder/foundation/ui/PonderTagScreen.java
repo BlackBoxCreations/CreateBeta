@@ -27,7 +27,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -71,7 +70,7 @@ public class PonderTagScreen extends AbstractPonderScreen {
 			items.removeIf(entry -> entry.item == tag.getMainItem().getItem());
 		}
 
-		int rowCount = Mth.clamp((int) Math.ceil(items.size() / 11.0d), 1, 3);
+		int rowCount = Math.clamp((int) Math.ceil(items.size() / 11.0d), 1, 3);
 		LayoutHelper layout = LayoutHelper.centeredHorizontal(items.size(), rowCount, 28, 28, 8);
 		itemArea = layout.getArea();
 		int itemCenterX = (int) (width * itemXmult);
@@ -128,8 +127,8 @@ public class PonderTagScreen extends AbstractPonderScreen {
 
 		hoveredItem = ItemStack.EMPTY;
 		Window w = minecraft.getWindow();
-		int mX = (int) (minecraft.mouseHandler.xpos() * w.getGuiScaledWidth() / w.getScreenWidth());
-		int mY = (int) (minecraft.mouseHandler.ypos() * w.getGuiScaledHeight() / w.getScreenHeight());
+		int mX = (int) (minecraft.mouseHandler.getScaledXPos(w));
+		int mY = (int) (minecraft.mouseHandler.getScaledYPos(w));
 		for (GuiEventListener child : children()) {
 			if (child == backTrack) {
 				continue;
@@ -191,7 +190,6 @@ public class PonderTagScreen extends AbstractPonderScreen {
 
 		String desc = tag.getDescription();
 		int h = font.wordWrapHeight(Component.literal(desc), w);
-
 
 		new BoxElement().withBackground(PonderUI.BACKGROUND_FLAT).gradientBorder(PonderUI.COLOR_IDLE)
 			.at(x - 3, y - 3, 90).withBounds(w + 6, h + 6).render(graphics);

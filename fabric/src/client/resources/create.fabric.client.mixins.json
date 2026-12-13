@@ -4,11 +4,11 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.simibubi.create.fabric.mixin.FabricClientMixinPlugin",
   "client": [
+    "ClientRegistryBuilderMixin",
     "ClientLevelMixin",
     "ClientPackSourceMixin",
     "ClientPacketListenerMixin",
     "CuboidModelMixin",
-    "EntityFluidInteractionMixin",
     "GuiRendererMixin",
     "HudMixin",
     "KeyboardHandlerMixin",

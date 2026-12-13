@@ -110,7 +110,7 @@ public abstract class ScheduleWaitCondition extends ScheduleDataEntry {
 			() -> "ScheduleWaitCondition",
 			Create.LOGGER
 		)) {
-			TagValueOutput view = TagValueOutput.createWithContext(logging, buf.registryAccess());
+			TagValueOutput view = TagValueOutput.createWithContext(logging, buf.registries());
 			value.write(view);
 			buf.writeNbt(view.buildResult());
 		}
@@ -122,7 +122,7 @@ public abstract class ScheduleWaitCondition extends ScheduleDataEntry {
 			() -> "ScheduleWaitCondition",
 			Create.LOGGER
 		)) {
-			ValueInput view = TagValueInput.create(logging, buf.registryAccess(), buf.readNbt());
+			ValueInput view = TagValueInput.create(logging, buf.registries(), buf.readNbt());
 			return read(view);
 		}
 	}

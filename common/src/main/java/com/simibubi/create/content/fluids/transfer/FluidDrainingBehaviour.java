@@ -32,7 +32,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-
 public class FluidDrainingBehaviour extends FluidManipulationBehaviour {
 
 	public static final BehaviourType<FluidDrainingBehaviour> TYPE = new BehaviourType<>();
@@ -134,7 +133,7 @@ public class FluidDrainingBehaviour extends FluidManipulationBehaviour {
 				this.fluid = fluid;
 			}
 
-			if (!this.fluid.isSame(fluid)) {
+			if (this.fluid != fluid) {
 				queue.dequeue();
 				if (queue.isEmpty()) {
 					isValid = checkValid(world, rootPos);

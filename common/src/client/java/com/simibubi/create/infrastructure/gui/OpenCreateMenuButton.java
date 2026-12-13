@@ -49,7 +49,7 @@ public class OpenCreateMenuButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		extractDefaultSprite(graphics);
 		if (icon == null) {
 			icon = goggles();

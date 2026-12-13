@@ -14,8 +14,8 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class ToolSelectionScreen extends Screen {
 	private static final int[] TOOLTIP_OFFSET = {38, 50, 60, 72};
@@ -79,7 +79,7 @@ public class ToolSelectionScreen extends Screen {
 		AllGuiTextures gray = AllGuiTextures.HUD_BACKGROUND;
 
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			gray.location,
 			x - 15,
 			y,
@@ -98,7 +98,7 @@ public class ToolSelectionScreen extends Screen {
 
 		if (toolTipAlpha > 0.25f) {
 			graphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				gray.location,
 				x - 15,
 				y + 33,
@@ -138,7 +138,6 @@ public class ToolSelectionScreen extends Screen {
 		} else {
 			x += 65;
 		}
-
 
 		for (int i = 0; i < tools.size(); i++) {
 			matrixStack.pushMatrix();

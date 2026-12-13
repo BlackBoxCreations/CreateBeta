@@ -35,8 +35,6 @@ public class WrappedServerLevel extends ServerLevel {
 			(ServerLevelData) level.getLevelData(),
 			level.dimension(),
 			new LevelStem(level.dimensionTypeRegistration(), level.getChunkSource().getGenerator()),
-			level.isDebug(),
-			level.getBiomeManager().biomeZoomSeed,
 			Collections.emptyList(),
 			false
 		);
@@ -137,7 +135,7 @@ public class WrappedServerLevel extends ServerLevel {
 	}
 
 	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-		return level.getUncachedNoiseBiome(biomeX, biomeY, biomeZ);
+	public Holder<Biome> getUncachedBiome(int x, int y, int z) {
+		return level.getUncachedBiome(x, y, z);
 	}
 }

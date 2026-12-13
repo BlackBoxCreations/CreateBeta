@@ -22,13 +22,13 @@ public class AllFlowCollision {
 		Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.HONEY), AllBlocks.LIMESTONE.getDefaultState());
 		Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.CHOCOLATE), AllBlocks.SCORIA.getDefaultState());
 		Spill.put(new SpillEntry(Fluids.LAVA, Fluids.WATER), Blocks.OBSIDIAN.defaultBlockState());
-		Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, Fluids.WATER), Blocks.COBBLESTONE.defaultBlockState());
+		Spill.put(new SpillEntry(Fluids.LAVA, true, Fluids.WATER), Blocks.COBBLESTONE.defaultBlockState());
 		Spill.put(new SpillEntry(Fluids.WATER, Fluids.LAVA), Blocks.STONE.defaultBlockState());
-		Spill.put(new SpillEntry(Fluids.FLOWING_WATER, Fluids.LAVA), Blocks.COBBLESTONE.defaultBlockState());
+		Spill.put(new SpillEntry(Fluids.WATER, true, Fluids.LAVA), Blocks.COBBLESTONE.defaultBlockState());
 		Spill.put(new SpillEntry(AllFluids.HONEY, Fluids.LAVA), AllBlocks.LIMESTONE.getDefaultState());
 		Spill.put(new SpillEntry(AllFluids.CHOCOLATE, Fluids.LAVA), AllBlocks.SCORIA.getDefaultState());
-		Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, AllFluids.HONEY), AllBlocks.LIMESTONE.getDefaultState());
-		Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, AllFluids.CHOCOLATE), AllBlocks.SCORIA.getDefaultState());
+		Spill.put(new SpillEntry(Fluids.LAVA, true, AllFluids.HONEY), AllBlocks.LIMESTONE.getDefaultState());
+		Spill.put(new SpillEntry(Fluids.LAVA, true, AllFluids.CHOCOLATE), AllBlocks.SCORIA.getDefaultState());
 	}
 
 	private static abstract class Entry {
@@ -55,8 +55,28 @@ public class AllFlowCollision {
 	}
 
 	public static class SpillEntry extends Entry {
+		private final boolean flowing;
+
 		public SpillEntry(Fluid worldFluid, Fluid pipeFluid) {
+			this(worldFluid, false, pipeFluid);
+		}
+
+		/**
+		 * @param flowing whether this matches the world fluid while it flows rather than as a source
+		 */
+		public SpillEntry(Fluid worldFluid, boolean flowing, Fluid pipeFluid) {
 			super(worldFluid, pipeFluid);
+			this.flowing = flowing;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			return o instanceof SpillEntry entry && entry.flowing == flowing && super.equals(o);
+		}
+
+		@Override
+		public int hashCode() {
+			return 31 * super.hashCode() + Boolean.hashCode(flowing);
 		}
 	}
 

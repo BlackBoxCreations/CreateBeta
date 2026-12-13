@@ -20,7 +20,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -101,7 +100,7 @@ public class FluidRenderer {
 
 		float hMin = -radius;
 		float y = inbound ? 1 : 0.5f;
-		float yMin = y - Mth.clamp(progress * 0.5f, 0, 1);
+		float yMin = y - Math.clamp(progress * 0.5f, 0, 1);
 
 		for (int i = 0; i < 4; i++) {
 			renderFlowingTiledFace(

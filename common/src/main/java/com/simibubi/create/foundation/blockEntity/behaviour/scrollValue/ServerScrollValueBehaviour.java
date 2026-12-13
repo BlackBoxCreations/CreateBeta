@@ -10,7 +10,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsHandleBehaviour;
 
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
@@ -35,7 +34,7 @@ public class ServerScrollValueBehaviour extends BlockEntityBehaviour<SmartBlockE
 	}
 
 	public void setValue(int value) {
-		value = Mth.clamp(value, min, max);
+		value = Math.clamp(value, min, max);
 		if (value == this.value) {
 			return;
 		}

@@ -45,7 +45,6 @@ import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-
 /**
  * Create on NeoForge. Create's content registers straight into the game's registries, so it all goes in during the
  * first {@link RegisterEvent}: NeoForge keeps every registry open until the last one has had its event.
@@ -79,7 +78,6 @@ public class CreateNeoForge {
 		registered = true;
 		CreateRegisterPlugin.registerFluid();
 		CreateRegisterPlugin.registerBlock();
-		NeoForgeFluidTypes.register();
 		Create.initialize();
 		LegacyIds.all().forEach((key, table) -> {
 			Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.identifier());

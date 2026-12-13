@@ -1,5 +1,6 @@
 package net.createmod.ponder.foundation.render;
 
+import com.simibubi.create.content.kinetics.base.Radians;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -10,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import com.simibubi.create.content.kinetics.base.Radians;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -23,13 +23,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.QuadParticleFeatureRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SceneRenderer extends PictureInPictureRenderer<SceneRenderState> {
 	private static final Vector3f DIFFUSE_LIGHT_0 = new Vector3f(0.4F, -1.0F, 0.7F).normalize();
@@ -88,7 +88,7 @@ public class SceneRenderer extends PictureInPictureRenderer<SceneRenderState> {
 		gameRenderer.useUiLightmap = lightOption;
 		matrices.popPose();
 		state.addBlitToCurrentLayer(new BlitRenderState(
-			RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+			GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(
 				texture.textureView(),
 				RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

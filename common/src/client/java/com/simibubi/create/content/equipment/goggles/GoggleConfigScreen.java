@@ -18,7 +18,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class GoggleConfigScreen extends AbstractSimiScreen {
@@ -95,8 +94,8 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
 			}
 		}
 
-		offsetX = Mth.clamp(offsetX, -(width / 2) - 5, width / 2 - tooltipTextWidth - 20);
-		offsetY = Mth.clamp(offsetY, -(height / 2) + 17, height / 2 - tooltipHeight + 5);
+		offsetX = Math.clamp(offsetX, -(width / 2) - 5, width / 2 - tooltipTextWidth - 20);
+		offsetY = Math.clamp(offsetY, -(height / 2) + 17, height / 2 - tooltipHeight + 5);
 	}
 
 	@Override
@@ -111,7 +110,7 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
 			posY,
 			DefaultTooltipPositioner.INSTANCE,
 			null,
-			false
+			0
 		);
 		ItemStack item = AllItems.GOGGLES.get().getDefaultInstance();
 		graphics.item(item, posX + 10, posY - 16);

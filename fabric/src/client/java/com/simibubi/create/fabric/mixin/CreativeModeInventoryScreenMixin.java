@@ -27,12 +27,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.infrastructure.itemGroup.FabricCreativeGuiComponents;
 import com.simibubi.create.infrastructure.itemGroup.FabricCreativeInventoryScreen;
 import com.simibubi.create.infrastructure.itemGroup.FabricItemGroupImpl;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.tabs.Tab;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -50,9 +55,6 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 	) {
 		super(screenHandler, playerInventory, text);
 	}
-
-	@Shadow
-	protected abstract void selectTab(CreativeModeTab tab);
 
 	@Shadow
 	private static CreativeModeTab selectedTab;
@@ -88,37 +90,19 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 		}
 	}
 
-	@Inject(method = "checkTabHovering", at = @At("HEAD"), cancellable = true)
-	private void renderTabTooltipIfHovered(
-		GuiGraphicsExtractor graphics,
-		CreativeModeTab tab,
-		int xm,
-		int ym,
-		CallbackInfoReturnable<Boolean> info
+	@WrapOperation(method = "init()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/tabs/TabNavigationBar$Builder;addTabToGroup(Lnet/minecraft/client/gui/components/tabs/TabNavigationBar$Align;Lnet/minecraft/client/gui/components/TabButton;Lnet/minecraft/client/gui/components/tabs/Tab;)Lnet/minecraft/client/gui/components/tabs/TabNavigationBar$Builder;"))
+	private TabNavigationBar.Builder addVisibleTab(
+		TabNavigationBar.Builder builder,
+		TabNavigationBar.Align align,
+		TabButton button,
+		Tab tab,
+		Operation<TabNavigationBar.Builder> original,
+		@Local CreativeModeTab creativeTab
 	) {
-		if (!isGroupVisible(tab)) {
-			info.setReturnValue(false);
+		if (!isGroupVisible(creativeTab)) {
+			return builder;
 		}
-	}
-
-	@Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
-	private void isClickInTab(CreativeModeTab tab, double xm, double ym, CallbackInfoReturnable<Boolean> info) {
-		if (!isGroupVisible(tab)) {
-			info.setReturnValue(false);
-		}
-	}
-
-	@Inject(method = "extractTabButton", at = @At("HEAD"), cancellable = true)
-	private void renderTabIcon(
-		GuiGraphicsExtractor graphics,
-		int mouseX,
-		int mouseY,
-		CreativeModeTab tab,
-		CallbackInfo info
-	) {
-		if (!isGroupVisible(tab)) {
-			info.cancel();
-		}
+		return original.call(builder, align, button, tab);
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
@@ -152,6 +136,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 
 		currentPage = page;
 		updateSelection();
+		rebuildWidgets();
 		return true;
 	}
 
@@ -181,11 +166,15 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 		return itemGroup.shouldDisplay() && currentPage == fabric_getPage(itemGroup);
 	}
 
+	/**
+	 * Picks a tab on the new page before the widgets are rebuilt. The tab bars only know the old page's tabs at
+	 * this point, so the tab is set directly and init selects it on the fresh bars.
+	 */
 	@Unique
 	private void updateSelection() {
 		if (!isGroupVisible(selectedTab)) {
 			CreativeModeTabs.allTabs().stream().filter(this::isGroupVisible)
-				.min((a, b) -> Boolean.compare(a.isAlignedRight(), b.isAlignedRight())).ifPresent(this::selectTab);
+				.min((a, b) -> Boolean.compare(a.isAlignedRight(), b.isAlignedRight())).ifPresent(tab -> selectedTab = tab);
 		}
 	}
 

@@ -101,7 +101,7 @@ public class EntityLauncher {
 	public Vec3 getGlobalPos(double t, Direction d, Vec3 start) {
 		float xt = x(t);
 		float yt = y(t);
-		double progress = Mth.clamp(t / getTotalFlyingTicks(), 0, 1);
+		double progress = Math.clamp(t / getTotalFlyingTicks(), 0, 1);
 		double correctionStrength = Math.pow(progress, 3);
 
 		Vec3 vec = new Vec3(

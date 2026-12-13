@@ -17,7 +17,6 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.FluidRenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -28,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SpoutRenderer extends GuiBlockRenderer<SpoutRenderState> {
 	private static final Int2ObjectMap<GpuTexture> TEXTURES = new Int2ObjectArrayMap<>();
@@ -151,7 +151,7 @@ public class SpoutRenderer extends GuiBlockRenderer<SpoutRenderState> {
 
 		renderAllFeatures(texture, featureRenderDispatcher);
 		state.addBlitToCurrentLayer(new BlitRenderState(
-			RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+			GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(
 				texture.textureView(),
 				RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

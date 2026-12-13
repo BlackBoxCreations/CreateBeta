@@ -280,7 +280,7 @@ public class LinkedControllerClientHandler {
 			y,
 			DefaultTooltipPositioner.INSTANCE,
 			null,
-			false
+			0
 		);
 
 		poseStack.popMatrix();

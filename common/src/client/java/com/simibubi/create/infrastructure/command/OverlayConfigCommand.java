@@ -7,14 +7,15 @@ import com.simibubi.create.infrastructure.config.AllConfigsClient;
 import com.simibubi.create.infrastructure.config.CClient;
 
 import net.createmod.catnip.gui.ScreenOpener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.network.chat.Component;
 
 public class OverlayConfigCommand {
-	public static LiteralArgumentBuilder<ClientSuggestionProvider> register() {
+	public static LiteralArgumentBuilder<ClientSuggestionContext> register() {
 		return ClientCommand.literal(
 			"overlay", context -> {
-				context.getSource().minecraft.schedule(() -> ScreenOpener.open(new GoggleConfigScreen()));
+				Minecraft.getInstance().schedule(() -> ScreenOpener.open(new GoggleConfigScreen()));
 				return Command.SINGLE_SUCCESS;
 			}
 		).then(ClientCommand.literal(
@@ -22,7 +23,7 @@ public class OverlayConfigCommand {
 				CClient client = AllConfigsClient.client();
 				client.overlayOffsetX.set(0);
 				client.overlayOffsetY.set(0);
-				context.getSource().minecraft.gui.chatListener()
+				Minecraft.getInstance().gui.chatListener()
 					.handleSystemMessage(
 						Component.literal("Create Goggle Overlay has been reset to default position"),
 						false

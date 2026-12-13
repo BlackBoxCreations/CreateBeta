@@ -33,7 +33,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -42,6 +41,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SchematicannonScreen extends AbstractSimiContainerScreen<SchematicannonMenu> {
 
@@ -113,7 +113,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 			entity.problemPath(),
 			LOGGER
 		)) {
-			ValueInput view = TagValueInput.create(logging, extraData.registryAccess(), extraData.readNbt());
+			ValueInput view = TagValueInput.create(logging, extraData.registries(), extraData.readNbt());
 			entity.readClient(view);
 			return type.create(SchematicannonScreen::new, syncId, inventory, title, entity);
 		}
@@ -323,8 +323,8 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int invX = getLeftOfCentered(AllGuiTextures.PLAYER_INVENTORY.getWidth());
 		int invY = topPos + BG_TOP.getHeight() + BG_BOTTOM.getHeight() + 2;
 		renderPlayerInventory(graphics, invX, invY);
@@ -375,7 +375,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 		progress = Math.min(progress, 1);
 		AllGuiTextures sprite = AllGuiTextures.SCHEMATICANNON_PROGRESS;
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			sprite.location,
 			x + 44,
 			y + 64,
@@ -391,7 +391,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 	protected void renderChecklistPrinterProgress(GuiGraphicsExtractor graphics, int x, int y, float progress) {
 		AllGuiTextures sprite = AllGuiTextures.SCHEMATICANNON_CHECKLIST_PROGRESS;
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			sprite.location,
 			x + 154,
 			y + 20,
@@ -411,7 +411,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 			return;
 		}
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			sprite.location,
 			x + 36,
 			y + 19,

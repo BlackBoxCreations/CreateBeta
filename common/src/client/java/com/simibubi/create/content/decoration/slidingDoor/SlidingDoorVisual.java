@@ -27,7 +27,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -110,7 +109,7 @@ public abstract class SlidingDoorVisual extends AbstractBlockEntityVisual<Slidin
 			BlockPos pos = getVisualPosition();
 			if (value != 0) {
 				float v = value * value;
-				float scale = Mth.clamp(value * 10, 0, 1) * 0.03125f;
+				float scale = Math.clamp(value * 10, 0, 1) * 0.03125f;
 				left.setIdentityTransform().translate(
 					Math.fma(facingVec.x(), scale, pos.getX()),
 					Math.fma(facingVec.y(), scale, pos.getY() + SlidingDoorRenderer.DOOR_OFFSET),
@@ -184,7 +183,7 @@ public abstract class SlidingDoorVisual extends AbstractBlockEntityVisual<Slidin
 		protected void transformModels(float partialTick) {
 			float value = blockEntity.animation.getValue(partialTick);
 			if (value != 0) {
-				float scale = Mth.clamp(value * 10, 0, 1) * 0.03125f;
+				float scale = Math.clamp(value * 10, 0, 1) * 0.03125f;
 				float scale2 = value * value * 0.8125f;
 				BlockPos pos = getVisualPosition();
 				door.position(

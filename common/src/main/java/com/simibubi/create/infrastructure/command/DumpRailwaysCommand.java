@@ -28,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.commands.CommandPermissionLevels;
 
 /**
  * {@code /create trains}: a summary of the railway networks and the five trains nearest to the caller.
@@ -41,7 +42,7 @@ public class DumpRailwaysCommand {
 	private static final int orange = 0xFFAD60;
 
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("trains").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+		return Commands.literal("trains").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
 			CommandSourceStack source = ctx.getSource();
 			fillReport(
 				source.getLevel(),

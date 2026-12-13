@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.commands.CommandPermissionLevels;
 
 /**
  * Adds and removes minecart couplings without a wrench.
@@ -37,7 +38,7 @@ public class CouplingCommand {
 		"Your selector targeted " + count + " entities. You can only couple 2 Minecarts at a time."));
 
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("coupling").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		return Commands.literal("coupling").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("add")
 				.then(Commands.argument("cart1", EntityArgument.entity())
 					.then(Commands.argument("cart2", EntityArgument.entity()).executes(ctx -> couple(

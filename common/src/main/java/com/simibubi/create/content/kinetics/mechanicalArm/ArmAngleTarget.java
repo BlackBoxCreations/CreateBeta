@@ -44,7 +44,7 @@ public class ArmAngleTarget {
 		float a2 = a * a;
 		float b = 15 / 16.0f;
 		float b2 = b * b;
-		float diffLength = Mth.clamp(
+		float diffLength = Math.clamp(
 			Mth.sqrt((float) (diff.y * diff.y + horizontalDistance * horizontalDistance)),
 			1 / 8.0f,
 			a + b

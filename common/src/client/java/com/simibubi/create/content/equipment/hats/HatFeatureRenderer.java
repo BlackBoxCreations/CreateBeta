@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -67,7 +66,7 @@ public class HatFeatureRenderer<S extends LivingEntityRenderState, M extends Ent
 
 		Pose pose = ms.last();
 		if (!lastChild.isEmpty()) {
-			ModelPart.Cube cube = lastChild.cubes.get(Mth.clamp(info.cubeIndex(), 0, lastChild.cubes.size() - 1));
+			ModelPart.Cube cube = lastChild.cubes.get(Math.clamp(info.cubeIndex(), 0, lastChild.cubes.size() - 1));
 			pose.translate(
 				(float) (info.offset().x() / 16.0F),
 				(float) ((cube.minY - cube.maxY + info.offset().y()) / 16.0F),

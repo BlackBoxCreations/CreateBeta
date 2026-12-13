@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.gui.menu;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -16,7 +17,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -25,17 +28,24 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 	private static @Nullable ExclusionZoneSync exclusionZoneSync;
 	protected int windowXOffset, windowYOffset;
+	/**
+	 * The slot under the mouse this frame. Screens with slots that aren't real menu slots may point this at one of
+	 * theirs while rendering, and it gets the usual item tooltip.
+	 */
+	protected @Nullable Slot hoveredSlot;
 
 	public AbstractSimiContainerScreen(T container, Inventory inv, Component title, int imageWidth, int imageHeight) {
 		super(container, inv, title, imageWidth, imageHeight);
@@ -62,6 +72,40 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 		super.init();
 		leftPos += windowXOffset;
 		topPos += windowYOffset;
+		updateSlotWidgets();
+	}
+
+	@Override
+	protected void updateSlotWidgets() {
+		SlotWidget.TooltipProvider tooltips = new SlotWidget.TooltipProvider() {
+			@Override
+			public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+				return Tooltip.createForItem(getSlotTooltip(slot), contents);
+			}
+
+			@Override
+			public @Nullable Tooltip forEmptySlot(Slot slot) {
+				List<Component> lines = getSlotTooltip(slot);
+				return lines.isEmpty() ? null : Tooltip.createForItem(lines, ItemStack.EMPTY);
+			}
+		};
+		List<SlotWidget> widgets = new ArrayList<>();
+		for (Slot slot : menu.slots) {
+			widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltips));
+		}
+		setSlotWidgets(widgets);
+	}
+
+	/**
+	 * Tooltip lines for one of this screen's slots, empty for none. By default that's the item's own tooltip, and
+	 * nothing for an empty slot.
+	 */
+	protected List<Component> getSlotTooltip(Slot slot) {
+		return slot.hasItem() ? getTooltipFromContainerItem(slot.getItem()) : List.of();
+	}
+
+	protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+		return getTooltipFromItem(minecraft, stack);
 	}
 
 	@Override
@@ -110,6 +154,14 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 		}
 	}
 
+	/**
+	 * Adds something that only draws, such as a tooltip area, without making it clickable or focusable.
+	 */
+	protected <R extends Renderable> R addRenderableOnly(R renderable) {
+		renderables.add(renderable);
+		return renderable;
+	}
+
 	protected void removeWidgets(GuiEventListener... widgets) {
 		for (GuiEventListener widget : widgets) {
 			removeWidget(widget);
@@ -123,16 +175,32 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float partialTicks = graphics.partialTicks();
 		partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+		SlotWidget hovered = getHoveredSlot();
+		hoveredSlot = hovered != null ? hovered.slot() : null;
 
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics);
 
 		renderForeground(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+	}
+
+	/**
+	 * Shows the tooltip of {@link #hoveredSlot} when no slot widget has shown one already.
+	 */
+	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		if (hoveredSlot == null || !hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) {
+			return;
+		}
+		ItemStack stack = hoveredSlot.getItem();
+		graphics.setTooltipForNextFrame(font, getSlotTooltip(hoveredSlot), stack.getTooltipImage(), mouseX, mouseY);
 	}
 
 	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
@@ -215,6 +283,10 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	protected void playUiSound(SoundEvent sound, float volume, float pitch) {
+		playUiSound(Holder.direct(sound), volume, pitch);
+	}
+
+	protected void playUiSound(Holder<SoundEvent> sound, float volume, float pitch) {
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f));
 	}
 

@@ -6,12 +6,10 @@ import com.simibubi.create.Create;
 import com.simibubi.create.foundation.item.LayeredArmorItem;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-
 
 public class BacktankItem extends BlockItem {
 	public static final EquipmentSlot SLOT = EquipmentSlot.CHEST;
@@ -43,7 +41,7 @@ public class BacktankItem extends BlockItem {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		return Math.round(13.0F * Mth.clamp(getRemainingAir(stack) / (float) BacktankUtil.maxAir(stack), 0, 1));
+		return Math.round(13.0F * Math.clamp(getRemainingAir(stack) / (float) BacktankUtil.maxAir(stack), 0, 1));
 	}
 
 	@Override

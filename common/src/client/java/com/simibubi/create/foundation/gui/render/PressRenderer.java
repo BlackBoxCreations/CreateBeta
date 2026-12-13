@@ -15,7 +15,6 @@ import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.gui.render.GpuTexture;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
@@ -24,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class PressRenderer extends GuiBlockRenderer<PressRenderState> {
 	private static final Int2ObjectMap<GpuTexture> TEXTURES = new Int2ObjectArrayMap<>();
@@ -79,7 +79,7 @@ public class PressRenderer extends GuiBlockRenderer<PressRenderState> {
 		matrices.popPose();
 		renderAllFeatures(texture, featureRenderDispatcher);
 		state.addBlitToCurrentLayer(new BlitRenderState(
-			RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+			GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(
 				texture.textureView(),
 				RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

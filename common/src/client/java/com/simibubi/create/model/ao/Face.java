@@ -205,7 +205,7 @@ public class Face {
 	}
 
 	public static void write(int i, QuadInstance output, float ao, int light) {
-		output.setColor(i, ARGB.gray(ao));
+		output.setBrightness(i, (short) ARGB.as8BitChannel(Math.clamp(ao, 0f, 1f)));
 		output.setLightCoords(i, light);
 	}
 

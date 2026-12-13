@@ -10,7 +10,6 @@
     "CopycatBlockMixin",
     "EnchantedCountIncreaseFunctionMixin",
     "FactoryPanelBlockMixin",
-    "FlowableFluidMixin",
     "ItemResourceAccessor",
     "RegistryLoadTaskAccessor",
     "MetalScaffoldingBlockMixin",
@@ -22,7 +21,6 @@
   ],
   "client": [
     "BlockEntityRenderDispatcherMixin",
-    "EntityFluidInteractionMixin",
     "ModelBlockRendererMixin",
     "ModelManagerMixin",
     "MultiPlayerGameModeMixin",

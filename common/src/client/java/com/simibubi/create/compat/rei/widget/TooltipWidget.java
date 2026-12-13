@@ -8,6 +8,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
 import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -26,6 +27,11 @@ public class TooltipWidget extends Widget {
 	public TooltipWidget(int x, int y, int width, int height, Function<Minecraft, Tooltip> tooltip) {
 		bounds = new Rectangle(x, y, width, height);
 		this.tooltip = tooltip;
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 	}
 
 	@Override

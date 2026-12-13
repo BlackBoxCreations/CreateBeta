@@ -29,7 +29,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class PonderTagIndexScreen extends AbstractPonderScreen {
 
@@ -148,8 +147,8 @@ public class PonderTagIndexScreen extends AbstractPonderScreen {
 
 		hoveredItem = null;
 		Window w = minecraft.getWindow();
-		double mouseX = minecraft.mouseHandler.xpos() * w.getGuiScaledWidth() / w.getScreenWidth();
-		double mouseY = minecraft.mouseHandler.ypos() * w.getGuiScaledHeight() / w.getScreenHeight();
+		double mouseX = minecraft.mouseHandler.getScaledXPos(w);
+		double mouseY = minecraft.mouseHandler.getScaledYPos(w);
 		for (GuiEventListener child : children()) {
 			if (child == backTrack) {
 				continue;
@@ -234,7 +233,7 @@ public class PonderTagIndexScreen extends AbstractPonderScreen {
 		Rect2i layoutArea = currentEntry.layoutArea;
 		int layoutWidth = layoutArea.getWidth();
 		int layoutHeight = layoutArea.getHeight();
-		int extraLength = Mth.clamp(currentEntry.tagCount, 2, 8);
+		int extraLength = Math.clamp(currentEntry.tagCount, 2, 8);
 		UIRenderHelper.streak(graphics, 0, 0, layoutHeight / 2, layoutHeight + 6, layoutWidth / 2 + extraLength * 15);
 		UIRenderHelper.streak(graphics, 180, 0, layoutHeight / 2, layoutHeight + 6, layoutWidth / 2 + extraLength * 15);
 		poseStack.popMatrix();

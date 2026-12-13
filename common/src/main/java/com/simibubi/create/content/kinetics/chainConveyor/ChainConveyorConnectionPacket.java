@@ -99,7 +99,7 @@ public class ChainConveyorConnectionPacket extends BlockEntityConfigurationPacke
 				}
 			}
 			be.chainDestroyed(targetPos.subtract(be.getBlockPos()), false, true);
-			world.playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS);
+			world.playSound(null, player.blockPosition(), SoundEvents.CHAIN.breakSound().orElseThrow(), SoundSource.BLOCKS);
 		}
 
 		if (connect) {

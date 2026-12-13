@@ -41,6 +41,14 @@ public interface IClientPlatformHelper {
 	);
 
 	/**
+	 * Whether the loader registers this fluid's model itself, so Create must not add one. NeoForge does that for its
+	 * milk, which old worlds' {@code minecraft:milk} points at Create's milk.
+	 */
+	default boolean loaderRegistersFluidModel(Fluid fluid) {
+		return false;
+	}
+
+	/**
 	 * A copy of a baked quad with new corners, UVs and material. Whatever the loader adds to a quad on top of that,
 	 * like baked normals and colours, is carried over from the template, except that the normals are worked out
 	 * again when {@code rotated} is set.

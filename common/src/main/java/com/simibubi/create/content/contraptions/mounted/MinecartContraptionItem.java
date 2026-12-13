@@ -26,9 +26,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -46,19 +43,17 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
-import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 public class MinecartContraptionItem extends Item {
 
@@ -82,73 +77,43 @@ public class MinecartContraptionItem extends Item {
 	}
 
 	private MinecartContraptionItem(EntityType<? extends AbstractMinecart> minecartTypeIn, Properties builder) {
-		super(builder);
+		super(builder.dispensed(MinecartContraptionDispenseBehavior.BEHAVIORS));
 		minecartType = minecartTypeIn;
-		DispenserBlock.registerBehavior(this, DISPENSER_BEHAVIOR);
 	}
 
-	private static final DispenseItemBehavior DISPENSER_BEHAVIOR = new DefaultDispenseItemBehavior() {
-		private final DefaultDispenseItemBehavior behaviourDefaultDispenseItem = new DefaultDispenseItemBehavior();
-
-		@Override
-		public ItemStack execute(BlockSource source, ItemStack stack) {
-			Direction direction = source.state().getValue(DispenserBlock.FACING);
-			ServerLevel world = source.level();
-			Vec3 vec3 = source.center();
-			double d0 = vec3.x() + direction.getStepX() * 1.125D;
-			double d1 = Math.floor(vec3.y()) + direction.getStepY();
-			double d2 = vec3.z() + direction.getStepZ() * 1.125D;
-			BlockPos blockpos = source.pos().relative(direction);
-			BlockState blockstate = world.getBlockState(blockpos);
-			RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock abstractRailBlock ?
-				blockstate.getValue(abstractRailBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
-			double d3;
-			if (blockstate.is(BlockTags.RAILS)) {
-				if (railshape.isSlope()) {
-					d3 = 0.6D;
-				} else {
-					d3 = 0.1D;
-				}
-			} else {
-				if (!blockstate.isAir() || !world.getBlockState(blockpos.below()).is(BlockTags.RAILS)) {
-					return behaviourDefaultDispenseItem.dispense(source, stack);
-				}
-
-				BlockState blockstate1 = world.getBlockState(blockpos.below());
-				RailShape railshape1 = blockstate1.getBlock() instanceof BaseRailBlock abstractRailBlock ?
-					blockstate1.getValue(abstractRailBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
-				if (direction != Direction.DOWN && railshape1.isSlope()) {
-					d3 = -0.4D;
-				} else {
-					d3 = -0.9D;
-				}
-			}
-
-			AbstractMinecart abstractminecartentity = AbstractMinecart.createMinecart(
-				world,
-				d0,
-				d1 + d3,
-				d2,
-				((MinecartContraptionItem) stack.getItem()).minecartType,
-				EntitySpawnReason.SPAWN_ITEM_USE,
-				stack,
-				null
-			);
-			if (stack.has(DataComponents.CUSTOM_NAME)) {
-				abstractminecartentity.setCustomName(stack.getHoverName());
-			}
-			world.addFreshEntity(abstractminecartentity);
-			addContraptionToMinecart(world, stack, abstractminecartentity, direction);
-
-			stack.shrink(1);
-			return stack;
+	/**
+	 * Spawns this item's minecart at the given spot and moves the stored contraption onto it.
+	 */
+	boolean placeMinecart(ServerLevel level, double x, double y, double z, ItemStack stack, @Nullable Direction facing) {
+		AbstractMinecart cart = createMinecart(level, x, y, z, stack, null);
+		if (cart == null) {
+			return false;
 		}
+		level.addFreshEntity(cart);
+		addContraptionToMinecart(level, stack, cart, facing);
+		return true;
+	}
 
-		@Override
-		protected void playSound(BlockSource source) {
-			source.level().levelEvent(LevelEvent.SOUND_DISPENSER_DISPENSE, source.pos(), 0);
+	@Nullable
+	private AbstractMinecart createMinecart(
+		ServerLevel level,
+		double x,
+		double y,
+		double z,
+		ItemStack stack,
+		@Nullable Player player
+	) {
+		if (!(minecartType.create(level, EntitySpawnReason.SPAWN_ITEM_USE) instanceof AbstractMinecart cart)) {
+			return null;
 		}
-	};
+		cart.setInitialPos(x, y, z);
+		EntityType.<AbstractMinecart>createDefaultStackConfig(level, stack, player).apply(cart);
+		if (cart.getBehavior() instanceof NewMinecartBehavior behavior) {
+			BlockPos railPos = cart.getCurrentBlockPosOrRailBelow();
+			behavior.adjustToRails(railPos, level.getBlockState(railPos), true);
+		}
+		return cart;
+	}
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
@@ -167,16 +132,17 @@ public class MinecartContraptionItem extends Item {
 				d0 = 0.5D;
 			}
 
-			AbstractMinecart abstractminecartentity = AbstractMinecart.createMinecart(
+			AbstractMinecart abstractminecartentity = createMinecart(
 				serverlevel,
 				blockpos.getX() + 0.5D,
 				blockpos.getY() + 0.0625D + d0,
 				blockpos.getZ() + 0.5D,
-				minecartType,
-				EntitySpawnReason.SPAWN_ITEM_USE,
 				itemstack,
-				null
+				context.getPlayer()
 			);
+			if (abstractminecartentity == null) {
+				return InteractionResult.FAIL;
+			}
 			if (itemstack.has(DataComponents.CUSTOM_NAME)) {
 				abstractminecartentity.setCustomName(itemstack.getHoverName());
 			}

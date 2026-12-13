@@ -16,12 +16,12 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.FluidRenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class DrainRenderer extends GuiBlockRenderer<DrainRenderState> {
 	public static int MAX = 6;
@@ -91,7 +91,7 @@ public class DrainRenderer extends GuiBlockRenderer<DrainRenderState> {
 		matrices.popPose();
 		renderAllFeatures(texture, featureRenderDispatcher);
 		state.addBlitToCurrentLayer(new BlitRenderState(
-			RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+			GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(
 				texture.textureView(),
 				RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

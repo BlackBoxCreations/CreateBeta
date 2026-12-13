@@ -18,10 +18,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
 
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -67,6 +70,11 @@ public class NeoForgeGameHelper implements IGameHelper {
 	/**
 	 * Hands Create's registries to NeoForge; they have to exist by the time this event fires.
 	 */
+	@Override
+	public Fluid.Properties extendFluidProperties(Fluid.Properties properties) {
+		return properties.sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+	}
+
 	public static void registerRegistries(NewRegistryEvent event) {
 		REGISTRIES.forEach(event::register);
 	}

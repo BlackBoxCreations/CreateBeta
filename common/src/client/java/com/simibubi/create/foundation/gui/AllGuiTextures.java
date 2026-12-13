@@ -7,9 +7,8 @@ import net.createmod.catnip.gui.UIRenderHelper;
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-
+import net.minecraft.client.gui.GuiPipeline;
 
 public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
@@ -288,7 +287,7 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
 	}
 
 	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {

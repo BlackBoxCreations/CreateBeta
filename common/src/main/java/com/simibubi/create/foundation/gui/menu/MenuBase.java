@@ -49,8 +49,15 @@ public abstract class MenuBase<T> extends AbstractContainerMenu {
 		}
 	}
 
+	/**
+	 * The screen section a player inventory slot belongs to: the first nine are the hotbar.
+	 */
+	protected static Slot.Section playerSection(int index) {
+		return index < 9 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY;
+	}
+
 	protected Slot createPlayerSlot(Inventory inventory, int index, int x, int y) {
-		return new Slot(inventory, index, x, y);
+		return new Slot(inventory, index, x, y, playerSection(index));
 	}
 
 	@Override

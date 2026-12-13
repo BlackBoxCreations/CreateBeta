@@ -1,15 +1,19 @@
 package com.simibubi.create.foundation.item;
 
+import java.util.Optional;
+
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,6 +56,21 @@ public class ItemPlacementSoundContext extends BlockPlaceContext {
 	@Nullable
 	public SoundEvent getSound() {
 		return sound;
+	}
+
+	/**
+	 * The block's own sounds with this context's volume and pitch, and its place sound swapped in when it has one.
+	 */
+	public BlockSoundSet apply(BlockSoundSet sounds) {
+		return new BlockSoundSet(
+			volume,
+			pitch,
+			sounds.breakSound(),
+			sounds.stepSound(),
+			sound == null ? sounds.placeSound() : Optional.of(Holder.direct(sound)),
+			sounds.hitSound(),
+			sounds.fallSound()
+		);
 	}
 
 	public ItemPlacementSoundContext offset(BlockPos pos, Direction side) {

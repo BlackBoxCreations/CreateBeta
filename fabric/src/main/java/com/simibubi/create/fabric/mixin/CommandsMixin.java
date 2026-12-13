@@ -1,8 +1,6 @@
 package com.simibubi.create.fabric.mixin;
 
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,12 +17,13 @@ import net.minecraft.commands.Commands;
  */
 @Mixin(Commands.class)
 public class CommandsMixin {
-	@Shadow
-	@Final
-	private CommandDispatcher<CommandSourceStack> dispatcher;
-
-	@Inject(method = "<init>(Lnet/minecraft/commands/Commands$CommandSelection;Lnet/minecraft/commands/CommandBuildContext;)V", at = @At("RETURN"))
-	private void create$registerCommands(Commands.CommandSelection selection, CommandBuildContext context, CallbackInfo ci) {
+	@Inject(method = "registerVanillaCommands(Lcom/mojang/brigadier/CommandDispatcher;Lnet/minecraft/commands/Commands$CommandSelection;Lnet/minecraft/commands/CommandBuildContext;)V", at = @At("TAIL"))
+	private static void create$registerCommands(
+		CommandDispatcher<CommandSourceStack> dispatcher,
+		Commands.CommandSelection selection,
+		CommandBuildContext context,
+		CallbackInfo ci
+	) {
 		AllCommands.register(dispatcher);
 	}
 }

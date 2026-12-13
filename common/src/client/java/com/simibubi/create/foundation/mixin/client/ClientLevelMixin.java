@@ -29,11 +29,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.WritableLevelData;
-
 
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin extends Level {
@@ -47,8 +47,6 @@ public abstract class ClientLevelMixin extends Level {
 		RegistryAccess registryAccess,
 		Holder<DimensionType> dimensionTypeRegistration,
 		boolean isClientSide,
-		boolean isDebug,
-		long biomeZoomSeed,
 		int maxChainedNeighborUpdates
 	) {
 		super(
@@ -57,8 +55,6 @@ public abstract class ClientLevelMixin extends Level {
 			registryAccess,
 			dimensionTypeRegistration,
 			isClientSide,
-			isDebug,
-			biomeZoomSeed,
 			maxChainedNeighborUpdates
 		);
 	}
@@ -107,15 +103,33 @@ public abstract class ClientLevelMixin extends Level {
 		}
 	}
 
-	@WrapOperation(method = "playBreakingSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;"))
-	private SoundType getHitSound(
+	@WrapOperation(method = "playBreakingSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSounds(Lnet/minecraft/world/level/LevelReader;)Lnet/minecraft/world/level/block/sounds/BlockSoundSet;"), require = 0)
+	private BlockSoundSet getHitSound(
 		BlockState state,
-		Operation<SoundType> original,
+		LevelReader reader,
+		Operation<BlockSoundSet> original,
 		@Local(argsOnly = true) BlockPos pos
 	) {
 		if (state.getBlock() instanceof SoundControlBlock block) {
 			return block.getSoundGroup(this, pos);
 		}
-		return original.call(state);
+		return original.call(state, reader);
+	}
+
+	/**
+	 * The same on NeoForge, whose hit sound asks the position-aware overload.
+	 */
+	@WrapOperation(method = "playBreakingSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSounds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/level/block/sounds/BlockSoundSet;"), require = 0)
+	private BlockSoundSet getHitSoundAt(
+		BlockState state,
+		LevelReader reader,
+		BlockPos pos,
+		Entity entity,
+		Operation<BlockSoundSet> original
+	) {
+		if (state.getBlock() instanceof SoundControlBlock block) {
+			return block.getSoundGroup(this, pos);
+		}
+		return original.call(state, reader, pos, entity);
 	}
 }

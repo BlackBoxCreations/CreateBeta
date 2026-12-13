@@ -134,7 +134,7 @@ public class SchematicItem extends Item {
 		))))) {
 			CompoundTag nbt = NbtIo.read(stream, NbtAccounter.create(0x20000000L));
 			CompoundTag updated = updateToCurrentVersion(nbt, clientSide, dir, path);
-			t.load(level.holderLookup(Registries.BLOCK), updated);
+			t = StructureTemplate.load(level.holderLookup(Registries.BLOCK), updated);
 		} catch (IOException e) {
 			LOGGER.warn("Failed to read schematic", e);
 		}

@@ -12,7 +12,6 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -34,7 +33,6 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity implements IHaveGog
 		view.putInt("ChangeTimer", lastChange);
 		super.write(view, clientPacket);
 	}
-
 
 	@Override
 	protected void read(ValueInput view, boolean clientPacket) {
@@ -75,7 +73,7 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity implements IHaveGog
 	public void changeState(boolean back) {
 		int prevState = state;
 		state += back ? -1 : 1;
-		state = Mth.clamp(state, 0, 15);
+		state = Math.clamp(state, 0, 15);
 		if (prevState != state) {
 			lastChange = 15;
 		}

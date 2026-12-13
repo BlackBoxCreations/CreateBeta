@@ -15,7 +15,6 @@ import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.model.Models;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 
 public class FanVisual extends KineticBlockEntityVisual<EncasedFanBlockEntity> {
 
@@ -48,10 +47,10 @@ public class FanVisual extends KineticBlockEntityVisual<EncasedFanBlockEntity> {
 	private float getFanSpeed() {
 		float speed = blockEntity.getSpeed() * 5;
 		if (speed > 0) {
-			speed = Mth.clamp(speed, 80, 64 * 20);
+			speed = Math.clamp(speed, 80, 64 * 20);
 		}
 		if (speed < 0) {
-			speed = Mth.clamp(speed, -64 * 20, -80);
+			speed = Math.clamp(speed, -64 * 20, -80);
 		}
 		return speed;
 	}

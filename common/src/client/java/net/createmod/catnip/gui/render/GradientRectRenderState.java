@@ -4,13 +4,12 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public record GradientRectRenderState(Matrix3x2f pose, float left, float top, float right, float bottom, int startRed,
 									  int startGreen, int startBlue, int startAlpha, int endRed, int endGreen,
@@ -45,8 +44,8 @@ public record GradientRectRenderState(Matrix3x2f pose, float left, float top, fl
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return RenderPipelines.DEBUG_QUADS;
+	public GuiPipeline pipeline() {
+		return GuiPipeline.DEFAULT;
 	}
 
 	@Override

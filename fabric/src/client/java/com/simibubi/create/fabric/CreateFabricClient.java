@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 public class CreateFabricClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		CreateClient.registerClientContent();
 		CreateClient.initialize();
 		if (FabricLoader.getInstance().isModLoaded("fabric-transfer-api-v1")) {
 			PotionRenderHandler.register();

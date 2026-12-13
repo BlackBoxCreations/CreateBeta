@@ -4,12 +4,11 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 
 public record TextureArrowRenderState(Matrix3x2f pose, float alpha, float tx, float ty, float tw, float th,
 									  TextureSetup textureSetup,
@@ -28,8 +27,8 @@ public record TextureArrowRenderState(Matrix3x2f pose, float alpha, float tx, fl
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return RenderPipelines.GUI_TEXTURED;
+	public GuiPipeline pipeline() {
+		return GuiPipeline.TEXTURED;
 	}
 
 	@Override

@@ -40,7 +40,7 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -93,8 +93,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 			level.registryAccess(),
 			level.dimensionTypeRegistration(),
 			true,
-			false,
-			0,
 			0
 		);
 		this.level = level;
@@ -330,18 +328,13 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 	}
 
 	@Override
-	public Holder<Biome> getBiome(BlockPos pos) {
-		return super.getBiome(pos.offset(biomeOffset));
+	public Holder<Biome> getBiome(int x, int y, int z) {
+		return level.getBiome(x + biomeOffset.getX(), y + biomeOffset.getY(), z + biomeOffset.getZ());
 	}
 
 	@Override
-	public Holder<Biome> getNoiseBiome(int x, int y, int z) {
-		return level.getNoiseBiome(x + biomeOffset.getX(), y + biomeOffset.getY(), z + biomeOffset.getZ());
-	}
-
-	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
-		return level.getUncachedNoiseBiome(x + biomeOffset.getX(), y + biomeOffset.getY(), z + biomeOffset.getZ());
+	public Holder<Biome> getUncachedBiome(int x, int y, int z) {
+		return level.getUncachedBiome(x + biomeOffset.getX(), y + biomeOffset.getY(), z + biomeOffset.getZ());
 	}
 
 	@Override
@@ -372,11 +365,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 	@Override
 	public RecipeAccess recipeAccess() {
 		return level.recipeAccess();
-	}
-
-	@Override
-	public BiomeManager getBiomeManager() {
-		return level.getBiomeManager();
 	}
 
 	@Override
@@ -460,11 +448,6 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 			blockParticles,
 			soundEvent
 		);
-	}
-
-	@Override
-	public String gatherChunkSourceStats() {
-		return "";
 	}
 
 	@Override

@@ -160,7 +160,7 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 		}
 		List<FluidRenderState> fluids = new ArrayList<>();
 		BlockAndTintGetter level = (BlockAndTintGetter) basin.getLevel();
-		float fluidLevel = Mth.clamp(totalUnits / (BucketFluidInventory.CAPACITY * 2), 0, 1);
+		float fluidLevel = Math.clamp(totalUnits / (BucketFluidInventory.CAPACITY * 2), 0, 1);
 		fluidLevel = 1 - (1 - fluidLevel) * (1 - fluidLevel);
 		float xMin = 2 / 16.0f;
 		float xMax = 2 / 16.0f;
@@ -184,7 +184,7 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 				if (units < 1) {
 					continue;
 				}
-				xMax += Mth.clamp(units / totalUnits, 0, 1) * 12 / 16.0f;
+				xMax += Math.clamp(units / totalUnits, 0, 1) * 12 / 16.0f;
 				fluids.add(FluidRenderHelper.extractFluidRenderState(
 					level,
 					blockPos,
@@ -234,7 +234,7 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 		if (itemCount == 0) {
 			return;
 		}
-		float level = Mth.clamp(fluidLevel - 0.3f, 0.125f, 0.6f);
+		float level = Math.clamp(fluidLevel - 0.3f, 0.125f, 0.6f);
 		RandomSource r = RandomSource.create(blockPos.hashCode());
 		Vec3 baseVector = new Vec3(itemCount == 1 ? 0 : 0.125, level, 0);
 		Level world = be.getLevel();

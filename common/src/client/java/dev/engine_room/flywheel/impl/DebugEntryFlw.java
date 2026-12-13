@@ -11,25 +11,22 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.memory.FlwMemoryTracker;
 import dev.engine_room.flywheel.lib.util.StringUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public class DebugEntryFlw implements DebugScreenEntry {
-	private static final Identifier GROUP = Identifier.fromNamespaceAndPath(MOD_ID, "group");
-	public static final Identifier ID = register("debug_flywheel", new DebugEntryFlw());
-
-	private static Identifier register(String id, DebugScreenEntry entry) {
-		Identifier key = Identifier.fromNamespaceAndPath(MOD_ID, id);
-		DebugScreenEntries.ENTRIES_BY_ID.put(key, entry);
-		return key;
-	}
+	private static final DebugGroup GROUP = DebugGroup.Builder.titleless().build();
+	public static final Identifier ID = Identifier.fromNamespaceAndPath(MOD_ID, "debug_flywheel");
 
 	public static void register() {
+		Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, ID, new DebugEntryFlw());
 	}
 
 	@Override

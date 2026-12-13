@@ -357,12 +357,12 @@ public class BlockHelper {
 				if (!world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
 					BlockState below = world.getBlockState(pos.below());
 					if (below.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || below.liquid()) {
-						fluidState = IceBlock.meltsInto().getFluidState();
+						fluidState = ((IceBlock) state.getBlock()).meltsInto().getFluidState();
 					}
 				}
 			}
 
-			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true);
+			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true, null);
 		}
 
 		world.setBlockAndUpdate(pos, fluidState.createLegacyBlock());

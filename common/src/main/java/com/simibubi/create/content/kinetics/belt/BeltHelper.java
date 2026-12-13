@@ -13,7 +13,6 @@ import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -83,7 +82,7 @@ public class BeltHelper {
 
 		return pos.offset(
 			offset * vec.getX(),
-			Mth.clamp(offset, 0, controller.beltLength - 1) * verticality,
+			Math.clamp(offset, 0, controller.beltLength - 1) * verticality,
 			offset * vec.getZ()
 		);
 	}

@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderS
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.BlockItem;
@@ -32,7 +31,7 @@ public class ExtendoGripRenderHandler {
 
 	public static void tick(Minecraft mc) {
 		lastMainHandAnimation = mainHandAnimation;
-		mainHandAnimation *= Mth.clamp(mainHandAnimation, 0.8f, 0.99f);
+		mainHandAnimation *= Math.clamp(mainHandAnimation, 0.8f, 0.99f);
 
 		holding = false;
 		LocalPlayer player = mc.player;
@@ -96,7 +95,7 @@ public class ExtendoGripRenderHandler {
 			pose.translate(flip * 5.6F, 0.0F, 0.0F);
 			pose.rotate(Axis.YP, flip * Radians.DEG_40);
 			pose.translate(flip * 0.05f, -0.3f, -0.3f);
-			renderer.renderPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
+			renderer.submitPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
 			ms.popPose();
 
 			ms.translate(flip * -0.1f, 0, -0.3f);

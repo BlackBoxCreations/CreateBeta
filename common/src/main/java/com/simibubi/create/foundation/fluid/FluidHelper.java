@@ -23,6 +23,7 @@ import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,12 +32,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -64,9 +66,8 @@ public class FluidHelper {
 		return fluidStack.getFluid() == fluid;
 	}
 
-	@SuppressWarnings("deprecation")
 	public static boolean isTag(Fluid fluid, TagKey<Fluid> tag) {
-		return fluid.is(tag);
+		return fluid.builtInRegistryHolder().is(tag);
 	}
 
 	public static boolean isTag(FluidState fluid, TagKey<Fluid> tag) {
@@ -93,6 +94,14 @@ public class FluidHelper {
 		return soundevent;
 	}
 
+	/**
+	 * The fluid's bucket item, or air when it has none.
+	 */
+	public static Item getBucket(Fluid fluid) {
+		Item bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket());
+		return bucket != null ? bucket : Items.AIR;
+	}
+
 	public static boolean hasBlockState(Fluid fluid) {
 		BlockState blockState = fluid.defaultFluidState().createLegacyBlock();
 		return blockState != null && blockState != Blocks.AIR.defaultBlockState();
@@ -110,17 +119,17 @@ public class FluidHelper {
 		return copy;
 	}
 
+	/**
+	 * Flowing and still liquids are the same fluid since 26.4, so this hands the fluid back. Kept for addons.
+	 */
 	public static Fluid convertToFlowing(Fluid fluid) {
-		if (fluid instanceof FlowingFluid flowableFluid) {
-			return flowableFluid.getFlowing();
-		}
 		return fluid;
 	}
 
+	/**
+	 * Flowing and still liquids are the same fluid since 26.4, so this hands the fluid back. Kept for addons.
+	 */
 	public static Fluid convertToStill(Fluid fluid) {
-		if (fluid instanceof FlowingFluid flowableFluid) {
-			return flowableFluid.getSource();
-		}
 		return fluid;
 	}
 

@@ -77,7 +77,7 @@ public class RedstoneRequesterMenu extends GhostItemMenu<RedstoneRequesterBlockE
 	 */
 	public static class SorterProofSlot extends Slot {
 		public SorterProofSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Slot.Section.CONTAINER);
 		}
 	}
 }

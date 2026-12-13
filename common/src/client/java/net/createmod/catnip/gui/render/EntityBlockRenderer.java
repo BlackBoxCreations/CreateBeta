@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class EntityBlockRenderer extends PictureInPictureRenderer<EntityBlockRenderState> {
 	private static final Int2ObjectMap<GpuTexture> TEXTURES = new Int2ObjectArrayMap<>();
@@ -109,7 +109,7 @@ public class EntityBlockRenderer extends PictureInPictureRenderer<EntityBlockRen
 		texture.render(featureRenderDispatcher, submitNodeStorage);
 		gameRenderer.useUiLightmap = lightOption;
 		state.addBlitToCurrentLayer(new BlitRenderState(
-			RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+			GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(
 				texture.textureView(),
 				RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

@@ -36,7 +36,7 @@ public interface BufferAoEmitterMixin extends BufferEmitterOutput, FabricEmitter
 			if (buffer == null) {
 				return;
 			}
-			quad.buffer(OverlayTexture.NO_OVERLAY, buffer);
+			quad.buffer(OverlayTexture.NO_OVERLAY, IDENTITY_POSE, buffer);
 		}));
 	}
 }

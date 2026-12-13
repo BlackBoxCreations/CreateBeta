@@ -15,7 +15,7 @@
     "BlockTransformerMixin",
     "BlocksMixin",
     "BuiltInPackSourceMixin",
-    "BuiltInRegistriesMixin",
+    "BuiltinRegistryBuilderMixin",
     "CommandsMixin",
     "MappedRegistryMixin",
     "ProjectileMixin",

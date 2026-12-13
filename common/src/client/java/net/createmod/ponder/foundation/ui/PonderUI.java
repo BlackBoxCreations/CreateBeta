@@ -474,8 +474,8 @@ public class PonderUI extends AbstractPonderScreen {
 		}
 
 		Window w = minecraft.getWindow();
-		double mouseX = minecraft.mouseHandler.xpos() * w.getGuiScaledWidth() / w.getScreenWidth();
-		double mouseY = minecraft.mouseHandler.ypos() * w.getGuiScaledHeight() / w.getScreenHeight();
+		double mouseX = minecraft.mouseHandler.getScaledXPos(w);
+		double mouseY = minecraft.mouseHandler.getScaledYPos(w);
 		SceneTransform t = activeScene.getTransform();
 		Vec3 vec1 = t.screenToScene(mouseX, mouseY, 1000, 0);
 		Vec3 vec2 = t.screenToScene(mouseX, mouseY, -100, 0);
@@ -501,7 +501,6 @@ public class PonderUI extends AbstractPonderScreen {
 			scenes.clear();
 			scenes.addAll(PonderIndex.getSceneAccess().compile(scene.getLocation()));
 
-
 		}
 
 		scene.begin();
@@ -510,7 +509,7 @@ public class PonderUI extends AbstractPonderScreen {
 	protected boolean scroll(boolean forward) {
 		int prevIndex = index;
 		index = forward ? index + 1 : index - 1;
-		index = Mth.clamp(index, 0, scenes.size() - 1);
+		index = Math.clamp(index, 0, scenes.size() - 1);
 		if (prevIndex != index) {
 			scenes.get(prevIndex).fadeOut();
 			scenes.get(index).begin();
@@ -590,7 +589,7 @@ public class PonderUI extends AbstractPonderScreen {
 					).style(ChatFormatting.GRAY).component();
 
 					List<Component> tooltipLines = font.getSplitter().splitLines(text, width / 3, Style.EMPTY).stream()
-						.map(t -> (Component) Component.literal(t.getString())).toList();
+						.map(t -> (Component) Component.literal(t.getString(Integer.MAX_VALUE))).toList();
 					graphics.setComponentTooltipForNextFrame(font, tooltipLines, mouseX, mouseY);
 				} else {
 					graphics.setTooltipForNextFrame(font, hoveredTooltipItem, mouseX, mouseY);
@@ -695,7 +694,7 @@ public class PonderUI extends AbstractPonderScreen {
 
 	private void renderHoverTooltips(GuiGraphicsExtractor graphics, int tooltipColor) {
 		int tooltipY = height - 16;
-		if (scan.isHoveredOrFocused()) {
+		if (scan.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(IDENTIFY).component(),
@@ -704,7 +703,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (index != 0 && left.isHoveredOrFocused()) {
+		if (index != 0 && left.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(PREVIOUS).component(),
@@ -713,7 +712,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (close.isHoveredOrFocused()) {
+		if (close.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(CLOSE).component(),
@@ -722,7 +721,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (index != scenes.size() - 1 && right.isHoveredOrFocused()) {
+		if (index != scenes.size() - 1 && right.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(NEXT).component(),
@@ -731,7 +730,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (replay.isHoveredOrFocused()) {
+		if (replay.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(REPLAY).component(),
@@ -740,7 +739,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (slowMode.isHoveredOrFocused()) {
+		if (slowMode.isHighlighted()) {
 			graphics.centeredText(
 				font,
 				Ponder.lang().translate(SLOW_TEXT).component(),
@@ -749,7 +748,7 @@ public class PonderUI extends AbstractPonderScreen {
 				tooltipColor
 			);
 		}
-		if (PonderIndex.editingModeActive() && userMode.isHoveredOrFocused()) {
+		if (PonderIndex.editingModeActive() && userMode.isHighlighted()) {
 			graphics.centeredText(font, "Editor View", userMode.getX() + 10, tooltipY, tooltipColor);
 		}
 	}
@@ -772,7 +771,7 @@ public class PonderUI extends AbstractPonderScreen {
 		poseStack.translate(right.getX() + 10, right.getY() - 6 + nextUp.getValue(partialTicks) * 5);
 		MutableComponent nextUpComponent = Ponder.lang().translate(NEXT_UP).component();
 		int boxWidth = Math.max(font.width(nextScene.getTitle()), font.width(nextUpComponent)) + 5;
-		renderSpeechBox(graphics, 0, 0, boxWidth, 20, right.isHoveredOrFocused(), Pointing.DOWN, false);
+		renderSpeechBox(graphics, 0, 0, boxWidth, 20, right.isHighlighted(), Pointing.DOWN, false);
 		poseStack.translate(0, -29);
 		graphics.centeredText(font, nextUpComponent, 0, 0, UIRenderHelper.COLOR_TEXT_DARKER.getFirst().getRGB());
 		graphics.centeredText(font, nextScene.getTitle(), 0, 10, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());

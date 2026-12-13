@@ -23,7 +23,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -190,7 +189,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 	}
 
 	public int getProcessingSpeed() {
-		return Mth.clamp((int) Math.abs(getSpeed() / 16.0f), 1, 512);
+		return Math.clamp((int) Math.abs(getSpeed() / 16.0f), 1, 512);
 	}
 
 	private boolean canProcess(ItemStack stack) {

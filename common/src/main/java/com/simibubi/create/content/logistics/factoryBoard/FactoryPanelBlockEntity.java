@@ -25,8 +25,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -152,15 +152,15 @@ public class FactoryPanelBlockEntity extends SmartBlockEntity {
 			lastShape = null;
 
 			if (activePanels() > 1) {
-				SoundType soundType = getBlockState().getSoundType();
-				level.playSound(
+				BlockSoundSet soundType = getBlockState().getSounds(level);
+				soundType.placeSound().ifPresent(sound -> level.playSound(
 					null,
 					worldPosition,
-					soundType.getPlaceSound(),
+					sound,
 					SoundSource.BLOCKS,
-					(soundType.getVolume() + 1.0F) / 2.0F,
-					soundType.getPitch() * 0.8F
-				);
+					(soundType.volume() + 1.0F) / 2.0F,
+					soundType.pitch() * 0.8F
+				));
 			}
 
 			return true;
@@ -176,15 +176,15 @@ public class FactoryPanelBlockEntity extends SmartBlockEntity {
 			lastShape = null;
 
 			if (activePanels() > 0) {
-				SoundType soundType = getBlockState().getSoundType();
-				level.playSound(
+				BlockSoundSet soundType = getBlockState().getSounds(level);
+				soundType.breakSound().ifPresent(sound -> level.playSound(
 					null,
 					worldPosition,
-					soundType.getBreakSound(),
+					sound,
 					SoundSource.BLOCKS,
-					(soundType.getVolume() + 1.0F) / 2.0F,
-					soundType.getPitch() * 0.8F
-				);
+					(soundType.volume() + 1.0F) / 2.0F,
+					soundType.pitch() * 0.8F
+				));
 			}
 
 			return true;

@@ -90,7 +90,7 @@ public class FactoryPanelConnectionHandler {
 		connectingFromBox = null;
 		player.level().playLocalSound(
 			player.blockPosition(),
-			SoundEvents.AMETHYST_BLOCK_PLACE,
+			SoundEvents.AMETHYST_BLOCK.placeSound().orElseThrow(),
 			SoundSource.BLOCKS,
 			0.5f,
 			0.5f,
@@ -295,7 +295,7 @@ public class FactoryPanelConnectionHandler {
 				connectingFromBox = null;
 				player.level().playLocalSound(
 					player.blockPosition(),
-					SoundEvents.AMETHYST_BLOCK_PLACE,
+					SoundEvents.AMETHYST_BLOCK.placeSound().orElseThrow(),
 					SoundSource.BLOCKS,
 					0.5f,
 					0.5f,

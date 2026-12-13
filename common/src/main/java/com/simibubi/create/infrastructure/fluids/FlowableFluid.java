@@ -19,6 +19,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
 
 public abstract class FlowableFluid extends WaterFluid {
+	protected FlowableFluid(Fluid.Properties properties) {
+		super(properties);
+	}
+
 	@Override
 	public void animateTick(Level world, BlockPos pos, FluidState state, RandomSource random) {
 	}
@@ -69,7 +73,7 @@ public abstract class FlowableFluid extends WaterFluid {
 		FluidState state,
 		BlockGetter world,
 		BlockPos pos,
-		Fluid fluid,
+		FluidState other,
 		Direction direction
 	) {
 		return false;

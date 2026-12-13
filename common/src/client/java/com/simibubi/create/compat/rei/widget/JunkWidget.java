@@ -13,6 +13,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
 import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
@@ -29,6 +30,11 @@ public class JunkWidget extends Widget {
 	public JunkWidget(int x, int y, float chance) {
 		bounds = new Rectangle(x, y, 16, 16);
 		this.chance = chance;
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 	}
 
 	@Override

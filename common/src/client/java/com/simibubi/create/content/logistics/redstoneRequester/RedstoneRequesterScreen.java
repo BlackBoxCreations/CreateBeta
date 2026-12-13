@@ -30,7 +30,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -139,8 +138,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-		super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+	public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+		super.extractBackground(pGuiGraphics);
 		AllGuiTextures.REDSTONE_REQUESTER.render(pGuiGraphics, leftPos + 3, topPos);
 		renderPlayerInventory(pGuiGraphics, leftPos - 3, topPos + 124);
 
@@ -205,7 +204,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 				}
 				amounts.set(
 					i,
-					Mth.clamp(
+					Math.clamp(
 						(int) (amounts.get(i) + Math.signum(scrollY) * (minecraft.hasShiftDown() ? 10 : 1)),
 						1,
 						256

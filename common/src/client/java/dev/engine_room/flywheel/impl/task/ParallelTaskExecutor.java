@@ -8,7 +8,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 import dev.engine_room.flywheel.impl.FlwImpl;
-import net.minecraft.util.Mth;
 
 public class ParallelTaskExecutor implements TaskExecutorImpl {
 	private static final int MAX_ERRORS_LOGGED_PER_THREAD = 10;
@@ -53,7 +52,7 @@ public class ParallelTaskExecutor implements TaskExecutorImpl {
 
 		for (int i = 0; i < threadCount; i++) {
 			WorkerThread thread = new WorkerThread(name + " Task Executor #" + i);
-			thread.setPriority(Mth.clamp(Thread.NORM_PRIORITY - 2, Thread.MIN_PRIORITY, Thread.MAX_PRIORITY));
+			thread.setPriority(Math.clamp(Thread.NORM_PRIORITY - 2, Thread.MIN_PRIORITY, Thread.MAX_PRIORITY));
 			thread.start();
 
 			threads.add(thread);

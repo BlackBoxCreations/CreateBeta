@@ -23,7 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluid;
 
-
 public class DrainingCategory extends CreateCategory {
 	public static final DrainingCategory INSTANCE = new DrainingCategory();
 
@@ -33,7 +32,7 @@ public class DrainingCategory extends CreateCategory {
 		}
 		for (Fluid fluid : BuiltInRegistries.FLUID) {
 			if (fluid.isSource(fluid.defaultFluidState())) {
-				Item bucket = fluid.getBucket();
+				Item bucket = FluidHelper.getBucket(fluid);
 				if (bucket == Items.AIR) {
 					continue;
 				}

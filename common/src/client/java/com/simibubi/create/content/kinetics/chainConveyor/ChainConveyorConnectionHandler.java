@@ -32,8 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -103,16 +103,16 @@ public class ChainConveyorConnectionHandler {
 			return InteractionResult.CONSUME;
 		}
 
-		SoundType soundtype = Blocks.IRON_CHAIN.defaultBlockState().getSoundType();
+		BlockSoundSet soundtype = Blocks.IRON_CHAIN.defaultBlockState().getSounds(level);
 		if (soundtype != null) {
-			level.playSound(
+			soundtype.placeSound().ifPresent(sound -> level.playSound(
 				player,
 				pos,
-				soundtype.getPlaceSound(),
+				sound,
 				SoundSource.BLOCKS,
-				(soundtype.getVolume() + 1.0F) / 2.0F,
-				soundtype.getPitch() * 0.8F
-			);
+				(soundtype.volume() + 1.0F) / 2.0F,
+				soundtype.pitch() * 0.8F
+			));
 		}
 		return InteractionResult.CONSUME;
 	}

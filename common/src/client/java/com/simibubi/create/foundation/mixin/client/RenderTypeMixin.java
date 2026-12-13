@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.simibubi.create.foundation.render.CustomRenderPipeline;
 
 import net.createmod.catnip.render.CustomRenderType;
@@ -19,7 +20,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 public class RenderTypeMixin implements CustomRenderType {
 	@Shadow
 	@Final
-	public RenderSetup state;
+	private RenderPipeline nonOitPipeline;
 	@Unique
 	private boolean solidBlend;
 	@Unique
@@ -27,7 +28,7 @@ public class RenderTypeMixin implements CustomRenderType {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void init(String name, RenderSetup state, CallbackInfo ci) {
-		solidBlend = ((CustomRenderPipeline) state.pipeline).create$isSolidBlend();
+		solidBlend = ((CustomRenderPipeline) nonOitPipeline).create$isSolidBlend();
 	}
 
 	@Inject(method = "hasBlending()Z", at = @At("HEAD"), cancellable = true)

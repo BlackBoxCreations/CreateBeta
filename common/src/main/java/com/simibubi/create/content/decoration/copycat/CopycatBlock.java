@@ -35,11 +35,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LevelEvent;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -145,14 +145,14 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 
 				ufte.setMaterial(material);
 				ufte.setConsumedItem(stack);
-				ufte.getLevel().playSound(
+				material.getSounds(level).placeSound().ifPresent(sound -> ufte.getLevel().playSound(
 					null,
 					ufte.getBlockPos(),
-					material.getSoundType().getPlaceSound(),
+					sound,
 					SoundSource.BLOCKS,
 					1,
 					0.75f
-				);
+				));
 
 				if (player.isCreative()) {
 					return InteractionResult.SUCCESS;
@@ -358,8 +358,8 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	}
 
 	@Override
-	public SoundType getSoundGroup(LevelReader level, BlockPos pos) {
-		return getMaterial(level, pos).getSoundType();
+	public BlockSoundSet getSoundGroup(LevelReader level, BlockPos pos) {
+		return getMaterial(level, pos).getSounds(level);
 	}
 
 	@Override

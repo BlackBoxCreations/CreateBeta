@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
-
 /**
  * Create's own tags, grouped by what they tag. Each constant holds its {@link TagKey} as {@code tag} and can test
  * things against it with {@code matches}.
@@ -250,7 +249,7 @@ public class AllTags {
 		}
 
 		public boolean matches(Fluid fluid) {
-			return fluid.is(tag);
+			return fluid.builtInRegistryHolder().is(tag);
 		}
 
 		public boolean matches(FluidState state) {

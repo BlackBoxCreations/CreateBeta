@@ -289,7 +289,7 @@ public class DeployerHandler {
 				before = blockBreakingProgress.getValue();
 			}
 			progress += before;
-			level.playSound(null, clickedPos, clickedState.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.25f, 1);
+			clickedState.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, clickedPos, sound, SoundSource.NEUTRAL, 0.25f, 1));
 
 			if (progress >= 1) {
 				tryHarvestBlock(player, player.getInteractionManager(), clickedPos);
@@ -449,7 +449,7 @@ public class DeployerHandler {
 
 		net.minecraft.world.level.block.Block.getDrops(blockstate, world, pos, blockEntity, player.cast(), prevHeldItem)
 			.forEach(item -> serverPlayer.getInventory().placeItemBackInInventory(item, Prediction.SERVER_ONLY));
-		blockstate.spawnAfterBreak(world, pos, prevHeldItem, true);
+		blockstate.spawnAfterBreak(world, pos, prevHeldItem, true, null);
 		return true;
 	}
 

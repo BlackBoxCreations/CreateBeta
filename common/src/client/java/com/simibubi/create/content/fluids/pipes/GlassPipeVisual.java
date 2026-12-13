@@ -30,7 +30,6 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -127,7 +126,7 @@ public class GlassPipeVisual extends AbstractBlockEntityVisual<StraightPipeBlock
 			}
 
 			var yStart = inbound ? 0 : 0.5f;
-			var progressOffset = Mth.clamp(progress * 0.5f, 0, 1);
+			var progressOffset = Math.clamp(progress * 0.5f, 0, 1);
 
 			var fluidInstance = stream.get(flowTexture);
 
@@ -135,7 +134,6 @@ public class GlassPipeVisual extends AbstractBlockEntityVisual<StraightPipeBlock
 				.translate(0, -Translate.CENTER + yStart, 0);
 
 			fluidInstance.light(light).colorArgb(tint);
-
 
 			fluidInstance.vScale = (flowTexture.getV1() - flowTexture.getV0()) * 0.5f;
 			fluidInstance.v0 = flowTexture.getV0() + yStart * fluidInstance.vScale;

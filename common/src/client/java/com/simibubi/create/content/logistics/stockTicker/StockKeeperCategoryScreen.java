@@ -45,7 +45,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -114,7 +113,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	protected void startEditing(int index) {
-		confirmButton.visible = false;
+		confirmButton.setVisible(false);
 
 		editorConfirm = new IconButton(leftPos + 36 + 131, topPos + 59, AllIcons.I_CONFIRM);
 		menu.slotsActive = true;
@@ -142,7 +141,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	protected void stopEditing() {
-		confirmButton.visible = true;
+		confirmButton.setVisible(true);
 		if (editingItem == null) {
 			return;
 		}
@@ -196,14 +195,17 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float partialTicks = graphics.partialTicks();
 		partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 
 		if (menu.slotsActive) {
-			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			super.extractRenderState(graphics);
 		} else {
 			for (Renderable widget : renderables) {
-				widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				widget.extractRenderState(graphics);
 			}
 			renderForeground(graphics, mouseX, mouseY, partialTicks);
 		}
@@ -429,8 +431,8 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-		if (super.hasClickedOutside(mx, my, xo, yo)) {
+	protected boolean hasClickedOutside(double mx, double my) {
+		if (super.hasClickedOutside(mx, my)) {
 			if (menu.slotsActive) {
 				for (Slot slot : menu.slots) {
 					if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
@@ -496,7 +498,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 		max += schedule.size() * CARD_HEADER + 24;
 		if (max > 0) {
 			chaseTarget -= (float) (scrollY * 12);
-			chaseTarget = Mth.clamp(chaseTarget, 0, max);
+			chaseTarget = Math.clamp(chaseTarget, 0, max);
 			scroll.chase((int) chaseTarget, 0.7f, Chaser.EXP);
 		} else {
 			scroll.chase(0, 0.7f, Chaser.EXP);
@@ -538,8 +540,11 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-		super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int pMouseX = graphics.mouseX();
+		int pMouseY = graphics.mouseY();
+		float pPartialTick = graphics.partialTicks();
+		super.extractBackground(graphics);
 		pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 		int y = topPos;
 		AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.render(graphics, leftPos, y);

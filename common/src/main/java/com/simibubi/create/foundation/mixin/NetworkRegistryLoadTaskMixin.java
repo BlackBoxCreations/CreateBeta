@@ -22,6 +22,7 @@ import com.mojang.serialization.Lifecycle;
 import com.simibubi.create.infrastructure.resources.NetworkLoadTask;
 import com.simibubi.create.infrastructure.resources.ResourceLoader;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.NetworkRegistryLoadTask;
 import net.minecraft.resources.RegistryDataLoader;
@@ -39,9 +40,9 @@ public abstract class NetworkRegistryLoadTaskMixin<T> extends RegistryLoadTask<T
 		super(data, lifecycle, loadingErrors);
 	}
 
-	@Inject(method = "load(Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "FIELD", target = "Lnet/minecraft/nbt/NbtOps;INSTANCE:Lnet/minecraft/nbt/NbtOps;", opcode = Opcodes.GETSTATIC))
+	@Inject(method = "load(Lnet/minecraft/core/HolderGetter$Provider;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "FIELD", target = "Lnet/minecraft/nbt/NbtOps;INSTANCE:Lnet/minecraft/nbt/NbtOps;", opcode = Opcodes.GETSTATIC))
 	private void init(
-		RegistryOps.RegistryInfoLookup context,
+		HolderGetter.Provider context,
 		Executor executor,
 		CallbackInfoReturnable<CompletableFuture<?>> cir,
 		@Share("task") LocalRef<NetworkLoadTask<T>> ref
@@ -50,7 +51,7 @@ public abstract class NetworkRegistryLoadTaskMixin<T> extends RegistryLoadTask<T
 		ref.set(ResourceLoader.createNetworkTask(key, data));
 	}
 
-	@ModifyArg(method = "load(Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
+	@ModifyArg(method = "load(Lnet/minecraft/core/HolderGetter$Provider;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
 	private Supplier<PendingRegistration<T>> replace(
 		Supplier<PendingRegistration<T>> supplier,
 		@Local ResourceKey<T> key,

@@ -91,7 +91,7 @@ public class EngineImpl implements Engine {
 
 	@Override
 	public void flush(CrumblingBlockManager crumblingBlockManager, RenderContext context) {
-		try {
+		try (var state = GlStateTracker.getRestoreState()) {
 			drawManager.flush();
 			crumblingBlockManager.prepare(drawManager, context);
 		} catch (Exception e) {
@@ -123,7 +123,7 @@ public class EngineImpl implements Engine {
 		GpuTextureView[] transmittanceTargetViews,
 		CrumblingBlockManager crumblingBlockManager
 	) {
-		try {
+		try (var state = GlStateTracker.getRestoreState()) {
 			drawManager.renderOit(stage, depthBoundsCulledTargetView, transmittanceTargetViews, crumblingBlockManager);
 		} catch (Exception e) {
 			FlwBackend.LOGGER.error("Falling back", e);

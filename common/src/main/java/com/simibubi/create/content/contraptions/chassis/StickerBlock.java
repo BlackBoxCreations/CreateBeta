@@ -16,7 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -172,12 +171,12 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
 			double e = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * entity.getBbWidth();
 			int x = pos.getX();
 			if (blockPos.getX() != x) {
-				d = Mth.clamp(d, x, x + 1.0);
+				d = Math.clamp(d, x, x + 1.0);
 			}
 
 			int z = pos.getZ();
 			if (blockPos.getZ() != z) {
-				e = Mth.clamp(e, z, z + 1.0);
+				e = Math.clamp(e, z, z + 1.0);
 			}
 			world.addParticle(
 				new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SLIME_BLOCK.defaultBlockState()),

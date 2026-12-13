@@ -32,7 +32,6 @@ import net.createmod.catnip.gui.widget.ElementWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -41,6 +40,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicTableMenu> {
 
@@ -95,7 +95,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 			entity.problemPath(),
 			LOGGER
 		)) {
-			ValueInput view = TagValueInput.create(logging, extraData.registryAccess(), extraData.readNbt());
+			ValueInput view = TagValueInput.create(logging, extraData.registries(), extraData.readNbt());
 			entity.readClient(view);
 			return type.create(SchematicTableScreen::new, syncId, inventory, title, entity);
 		}
@@ -186,8 +186,9 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		float partialTicks = graphics.partialTicks();
+		super.extractBackground(graphics);
 		int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
 		int invY = topPos + background.getHeight() + 4;
 		renderPlayerInventory(graphics, invX, invY);
@@ -223,7 +224,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 		));
 		int height = SCHEMATIC_TABLE_PROGRESS.getHeight();
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			SCHEMATIC_TABLE_PROGRESS.location,
 			leftPos + 70,
 			topPos + 59,
@@ -262,7 +263,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 				}
 			}
 			if (schematicsArea != null) {
-				schematicsArea.visible = false;
+				schematicsArea.setVisible(false);
 			}
 
 		} else {
@@ -275,7 +276,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 			}
 			if (schematicsArea != null) {
 				schematicsArea.writingTo(schematicsLabel);
-				schematicsArea.visible = true;
+				schematicsArea.setVisible(true);
 			}
 		}
 	}

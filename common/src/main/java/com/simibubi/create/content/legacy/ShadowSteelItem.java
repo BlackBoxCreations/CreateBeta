@@ -1,6 +1,5 @@
 package com.simibubi.create.content.legacy;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public class ShadowSteelItem extends NoGravMagicalDohickyItem {
@@ -17,9 +16,9 @@ public class ShadowSteelItem extends NoGravMagicalDohickyItem {
 
 	@Override
 	protected float getIdleParticleChance(ItemEntity entity) {
-		return (float) (Mth.clamp(
+		return (float) (Math.clamp(
 			entity.getItem().getCount() - 10,
-			Mth.clamp(entity.getDeltaMovement().y * 20, 5, 20),
+			Math.clamp(entity.getDeltaMovement().y * 20, 5, 20),
 			100
 		) / 64f);
 	}

@@ -35,7 +35,7 @@ public class TrackPaverV2 {
 
 		BlockPos pos = BlockPos.containing(edge.getPosition(
 			graph,
-			Mth.clamp(from, 1 / 16.0f, length - 1 / 16.0f) / length
+			Math.clamp(from, 1 / 16.0f, length - 1 / 16.0f) / length
 		).subtract(0, diff.y != 0 ? 1 : 0.5, 0));
 
 		paveStraight(task, pos, direction, extent);

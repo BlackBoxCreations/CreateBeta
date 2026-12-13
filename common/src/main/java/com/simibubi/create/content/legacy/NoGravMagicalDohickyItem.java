@@ -7,7 +7,6 @@ import java.util.WeakHashMap;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -47,7 +46,7 @@ public class NoGravMagicalDohickyItem extends Item implements ItemEntityTicking 
 	}
 
 	protected float getIdleParticleChance(ItemEntity entity) {
-		return Mth.clamp(entity.getItem().getCount() - 10, 5, 100) / 64f;
+		return Math.clamp(entity.getItem().getCount() - 10, 5, 100) / 64f;
 	}
 
 	/**

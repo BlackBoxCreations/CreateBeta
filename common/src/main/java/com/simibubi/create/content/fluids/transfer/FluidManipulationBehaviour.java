@@ -183,7 +183,7 @@ public abstract class FluidManipulationBehaviour extends BlockEntityBehaviour<Sm
 			if (fluid == null) {
 				fluid = currentFluid;
 			}
-			if (!currentFluid.isSame(fluid)) {
+			if (currentFluid != fluid) {
 				continue;
 			}
 
@@ -284,8 +284,8 @@ public abstract class FluidManipulationBehaviour extends BlockEntityBehaviour<Sm
 	public enum BottomlessFluidMode implements Predicate<Fluid> {
 		ALLOW_ALL(Predicates.alwaysTrue()),
 		DENY_ALL(Predicates.alwaysFalse()),
-		ALLOW_BY_TAG(fluid -> fluid.is(AllFluidTags.BOTTOMLESS_ALLOW.tag)),
-		DENY_BY_TAG(fluid -> !fluid.is(AllFluidTags.BOTTOMLESS_DENY.tag));
+		ALLOW_BY_TAG(fluid -> AllFluidTags.BOTTOMLESS_ALLOW.matches(fluid)),
+		DENY_BY_TAG(fluid -> !AllFluidTags.BOTTOMLESS_DENY.matches(fluid));
 
 		private final Predicate<Fluid> predicate;
 

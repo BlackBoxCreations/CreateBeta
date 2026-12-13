@@ -72,9 +72,9 @@ public class EncasedFanRenderer implements BlockEntityRenderer<EncasedFanBlockEn
 		state.angle = (getProgress(speed, time) + offset) % 360;
 		speed *= 5;
 		if (speed > 0) {
-			speed = Mth.clamp(speed, 80, 1280);
+			speed = Math.clamp(speed, 80, 1280);
 		} else if (speed < 0) {
-			speed = Mth.clamp(speed, -1280, -80);
+			speed = Math.clamp(speed, -1280, -80);
 		}
 		state.fanAngle = (getProgress(speed, time) + offset) % 360;
 	}

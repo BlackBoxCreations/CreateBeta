@@ -1,10 +1,10 @@
 package net.createmod.catnip.render;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import dev.engine_room.flywheel.lib.model.baked.AbstractMeshBuffer;
+import dev.engine_room.flywheel.lib.model.baked.QuadWriter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 
 public class EntityBlockLevelSbbBuilder extends EntityBlockSbbBuilder implements FluidRenderer.Output {
@@ -30,8 +30,17 @@ public class EntityBlockLevelSbbBuilder extends EntityBlockSbbBuilder implements
 	}
 
 	@Override
-	public VertexConsumer getBuilder(ChunkSectionLayer layer) {
-		return fluidBuffers[layer.ordinal()];
+	public void put(
+		ChunkSectionLayer layer,
+		float x,
+		float y,
+		float z,
+		BakedQuad quad,
+		int tintColor,
+		int brightness,
+		int lightCoords
+	) {
+		QuadWriter.putFluidQuad(fluidBuffers[layer.ordinal()], x, y, z, quad, tintColor, brightness, lightCoords);
 	}
 
 	private class FluidTemplateMeshBuffer extends AbstractMeshBuffer {

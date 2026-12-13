@@ -35,7 +35,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
@@ -239,7 +238,7 @@ public class ScheduleRuntime {
 	public void setSchedule(Schedule schedule, boolean auto) {
 		reset();
 		this.schedule = schedule;
-		currentEntry = Mth.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
+		currentEntry = Math.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
 		paused = false;
 		isAutoSchedule = auto;
 		train.status.newSchedule();
@@ -302,7 +301,7 @@ public class ScheduleRuntime {
 				if (predictionTicks.size() > current && train.navigation.distanceStartedAt != 0) {
 					float predictedTime = predictionTicks.get(current);
 					if (predictedTime > 0) {
-						predictedTime *= Mth.clamp(
+						predictedTime *= Math.clamp(
 							train.navigation.distanceToDestination / train.navigation.distanceStartedAt,
 							0,
 							1

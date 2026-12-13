@@ -9,15 +9,16 @@ import com.mojang.brigadier.exceptions.CommandExceptionType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 
-public interface ClientCommand extends Command<ClientSuggestionProvider> {
-	default void run(ParseResults<ClientSuggestionProvider> command, String commandString) {
+public interface ClientCommand extends Command<ClientSuggestionContext> {
+	default void run(ParseResults<ClientSuggestionContext> command, String commandString) {
 		try {
 			if (command.getExceptions().size() == 1) {
 				throw command.getExceptions().values().iterator().next();
@@ -26,7 +27,7 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
 		} catch (CommandSyntaxException e) {
 			CommandExceptionType type = e.getType();
 			if (type != CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand() && type != CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException()) {
-				command.getContext().getSource().minecraft.gui.chatListener()
+				Minecraft.getInstance().gui.chatListener()
 					.handleSystemMessage(
 						Component.empty().append(ComponentUtils.fromMessage(e.getRawMessage()))
 							.withStyle(ChatFormatting.RED), false
@@ -46,7 +47,7 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
 					}
 					context.append(Component.translatable("command.context.here")
 						.withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-					command.getContext().getSource().minecraft.gui.chatListener()
+					Minecraft.getInstance().gui.chatListener()
 						.handleSystemMessage(Component.empty().append(context).withStyle(ChatFormatting.RED), false);
 				}
 			}
@@ -54,27 +55,27 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
 			String message = e.getMessage();
 			Component text =
 				message == null ? CommonComponents.EMPTY : Component.literal(message).withStyle(ChatFormatting.RED);
-			command.getContext().getSource().minecraft.gui.chatListener().handleSystemMessage(text, false);
+			Minecraft.getInstance().gui.chatListener().handleSystemMessage(text, false);
 		}
 	}
 
-	static LiteralArgumentBuilder<ClientSuggestionProvider> literal(String name) {
+	static LiteralArgumentBuilder<ClientSuggestionContext> literal(String name) {
 		return LiteralArgumentBuilder.literal(name);
 	}
 
-	static LiteralArgumentBuilder<ClientSuggestionProvider> literal(String name, ClientCommand command) {
-		return LiteralArgumentBuilder.<ClientSuggestionProvider>literal(name).executes(command);
+	static LiteralArgumentBuilder<ClientSuggestionContext> literal(String name, ClientCommand command) {
+		return LiteralArgumentBuilder.<ClientSuggestionContext>literal(name).executes(command);
 	}
 
-	static <T> RequiredArgumentBuilder<ClientSuggestionProvider, T> argument(String name, ArgumentType<T> type) {
+	static <T> RequiredArgumentBuilder<ClientSuggestionContext, T> argument(String name, ArgumentType<T> type) {
 		return RequiredArgumentBuilder.argument(name, type);
 	}
 
-	static <T> RequiredArgumentBuilder<ClientSuggestionProvider, T> argument(
+	static <T> RequiredArgumentBuilder<ClientSuggestionContext, T> argument(
 		String name,
 		ArgumentType<T> type,
 		ClientCommand command
 	) {
-		return RequiredArgumentBuilder.<ClientSuggestionProvider, T>argument(name, type).executes(command);
+		return RequiredArgumentBuilder.<ClientSuggestionContext, T>argument(name, type).executes(command);
 	}
 }

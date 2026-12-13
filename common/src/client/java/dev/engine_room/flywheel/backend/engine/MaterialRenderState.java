@@ -4,25 +4,20 @@ import java.util.Comparator;
 
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL33C;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.opengl.GlConst;
-import com.mojang.renderpearl.backend.opengl.GlSampler;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
 
 import dev.engine_room.flywheel.api.material.DepthTest;
 import dev.engine_room.flywheel.api.material.Material;
 import dev.engine_room.flywheel.api.material.Transparency;
 import dev.engine_room.flywheel.api.material.WriteMask;
 import dev.engine_room.flywheel.backend.Samplers;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import dev.engine_room.flywheel.backend.gl.GlStateTracker;
+import net.minecraft.client.renderer.texture.TextureHandle;
 
 public final class MaterialRenderState {
 	public static final Comparator<Material> COMPARATOR = MaterialRenderState::compare;
@@ -31,147 +26,98 @@ public final class MaterialRenderState {
 	}
 
 	public static void setup(Material material) {
+		GlStateManager gl = GlStateTracker.stateManager();
 		setupTexture(material);
-		setupBackfaceCulling(material.backfaceCulling());
-		setupPolygonOffset(material.polygonOffset());
-		setupDepthTest(material.depthTest());
-		setupTransparency(material.transparency());
-		setupWriteMask(material.writeMask());
+		setupBackfaceCulling(gl, material.backfaceCulling());
+		setupPolygonOffset(gl, material.polygonOffset());
+		setupDepthTest(gl, material.depthTest());
+		setupTransparency(gl, material.transparency());
+		setupWriteMask(gl, material.writeMask());
 	}
 
 	public static void setupOit(Material material) {
+		GlStateManager gl = GlStateTracker.stateManager();
 		setupTexture(material);
-		setupBackfaceCulling(material.backfaceCulling());
-		setupPolygonOffset(material.polygonOffset());
-		setupDepthTest(material.depthTest());
-		GlStateManager._colorMask(material.writeMask().color());
+		setupBackfaceCulling(gl, material.backfaceCulling());
+		setupPolygonOffset(gl, material.polygonOffset());
+		setupDepthTest(gl, material.depthTest());
+		gl._colorMask(material.writeMask().color());
 	}
 
 	private static void setupTexture(Material material) {
-		Samplers.DIFFUSE.makeActive();
-		AbstractTexture texture = material.gpuTexture();
-		GlTexture glTexture = (GlTexture) texture.getTexture();
-		int target;
-		if ((glTexture.usage() & 16) != 0) {
-			target = GL13.GL_TEXTURE_CUBE_MAP;
-			GL11.glBindTexture(target, glTexture.glId());
-		} else {
-			target = GlConst.GL_TEXTURE_2D;
-			GlStateManager._bindTexture(glTexture.glId());
-		}
-		GpuSampler textureSampler = texture.getSampler();
+		TextureHandle texture = material.gpuTexture();
+		GpuSampler textureSampler = texture.sampler();
 		FilterMode filterMode = material.blur() ? FilterMode.LINEAR : FilterMode.NEAREST;
-		GlSampler sampler = (GlSampler) RenderSystem.getSamplerCache().getSampler(
+		GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(
 			textureSampler.getAddressModeU(),
 			textureSampler.getAddressModeV(),
 			filterMode,
 			filterMode,
 			material.mipmap()
 		);
-		GL33C.glBindSampler(Samplers.DIFFUSE.number, sampler.getId());
-		GpuTextureView textureView = texture.getTextureView();
-		int mipLevel = textureView.baseMipLevel();
-		GlStateManager._texParameter(target, GL12.GL_TEXTURE_BASE_LEVEL, mipLevel);
-		GlStateManager._texParameter(target, GL12.GL_TEXTURE_MAX_LEVEL, mipLevel + textureView.mipLevels() - 1);
+		TextureBinder.setupTexture(Samplers.DIFFUSE, texture.textureView(), sampler);
 	}
 
-	private static void setupBackfaceCulling(boolean backfaceCulling) {
+	private static void setupBackfaceCulling(GlStateManager gl, boolean backfaceCulling) {
 		if (backfaceCulling) {
-			GlStateManager._enableCull();
+			gl._enableCull();
 		} else {
-			GlStateManager._disableCull();
+			gl._disableCull();
 		}
 	}
 
-	private static void setupPolygonOffset(boolean polygonOffset) {
+	private static void setupPolygonOffset(GlStateManager gl, boolean polygonOffset) {
 		if (polygonOffset) {
-			GlStateManager._polygonOffset(1.0F, 10.0F);
-			GlStateManager._enablePolygonOffset();
+			gl._polygonOffset(1.0F, 10.0F);
+			gl._enablePolygonOffset();
 		} else {
-			GlStateManager._polygonOffset(0.0F, 0.0F);
-			GlStateManager._disablePolygonOffset();
+			gl._polygonOffset(0.0F, 0.0F);
+			gl._disablePolygonOffset();
 		}
 	}
 
-	private static void setupDepthTest(DepthTest depthTest) {
-		switch (depthTest) {
-			case OFF -> {
-				GlStateManager._disableDepthTest();
-			}
-			case NEVER -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_NEVER);
-			}
-			case LESS -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_LESS);
-			}
-			case EQUAL -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_EQUAL);
-			}
-			case LEQUAL -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_LEQUAL);
-			}
-			case GREATER -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_GREATER);
-			}
-			case NOTEQUAL -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_NOTEQUAL);
-			}
-			case GEQUAL -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_GEQUAL);
-			}
-			case ALWAYS -> {
-				GlStateManager._enableDepthTest();
-				GlStateManager._depthFunc(GL11.GL_ALWAYS);
-			}
+	private static void setupDepthTest(GlStateManager gl, DepthTest depthTest) {
+		if (depthTest == DepthTest.OFF) {
+			gl._disableDepthTest();
+			return;
 		}
+		gl._enableDepthTest();
+		gl._depthFunc(switch (depthTest) {
+			case NEVER -> GL11.GL_NEVER;
+			case LESS -> GL11.GL_LESS;
+			case EQUAL -> GL11.GL_EQUAL;
+			case LEQUAL -> GL11.GL_LEQUAL;
+			case GREATER -> GL11.GL_GREATER;
+			case NOTEQUAL -> GL11.GL_NOTEQUAL;
+			case GEQUAL -> GL11.GL_GEQUAL;
+			case ALWAYS, OFF -> GL11.GL_ALWAYS;
+		});
 	}
 
-	private static void setupTransparency(Transparency transparency) {
+	private static void setupTransparency(GlStateManager gl, Transparency transparency) {
 		switch (transparency) {
 			case OPAQUE -> {
-				GlStateManager._disableBlend(0);
+				gl._disableBlend(0);
 			}
 			case ADDITIVE -> {
-				GlStateManager._enableBlend(0);
-				GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
+				gl._enableBlend(0);
+				gl._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
 			}
 			case LIGHTNING -> {
-				GlStateManager._enableBlend(0);
-				GlStateManager._blendFuncSeparate(
-					GlConst.GL_SRC_ALPHA,
-					GlConst.GL_ONE,
-					GlConst.GL_SRC_ALPHA,
-					GlConst.GL_ONE
-				);
+				gl._enableBlend(0);
+				gl._blendFuncSeparate(GlConst.GL_SRC_ALPHA, GlConst.GL_ONE, GlConst.GL_SRC_ALPHA, GlConst.GL_ONE);
 			}
 			case GLINT -> {
-				GlStateManager._enableBlend(0);
-				GlStateManager._blendFuncSeparate(
-					GlConst.GL_SRC_COLOR,
-					GlConst.GL_ONE,
-					GlConst.GL_ZERO,
-					GlConst.GL_ONE
-				);
+				gl._enableBlend(0);
+				gl._blendFuncSeparate(GlConst.GL_SRC_COLOR, GlConst.GL_ONE, GlConst.GL_ZERO, GlConst.GL_ONE);
 			}
 			case CRUMBLING -> {
-				GlStateManager._enableBlend(0);
-				GlStateManager._blendFuncSeparate(
-					GlConst.GL_DST_COLOR,
-					GlConst.GL_SRC_COLOR,
-					GlConst.GL_ONE,
-					GlConst.GL_ZERO
-				);
+				gl._enableBlend(0);
+				gl._blendFuncSeparate(GlConst.GL_DST_COLOR, GlConst.GL_SRC_COLOR, GlConst.GL_ONE, GlConst.GL_ZERO);
 			}
 			case TRANSLUCENT -> {
-				GlStateManager._enableBlend(0);
-				GlStateManager._blendFuncSeparate(
+				gl._enableBlend(0);
+				gl._blendFuncSeparate(
 					GlConst.GL_SRC_ALPHA,
 					GlConst.GL_ONE_MINUS_SRC_ALPHA,
 					GlConst.GL_ONE,
@@ -181,9 +127,9 @@ public final class MaterialRenderState {
 		}
 	}
 
-	private static void setupWriteMask(WriteMask mask) {
-		GlStateManager._depthMask(mask.depth());
-		GlStateManager._colorMask(mask.color());
+	private static void setupWriteMask(GlStateManager gl, WriteMask mask) {
+		gl._depthMask(mask.depth());
+		gl._colorMask(mask.color());
 	}
 
 	public static boolean materialEquals(Material lhs, Material rhs) {

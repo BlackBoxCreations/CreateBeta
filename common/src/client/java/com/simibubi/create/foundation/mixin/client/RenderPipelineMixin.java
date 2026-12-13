@@ -3,7 +3,7 @@ package com.simibubi.create.foundation.mixin.client;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.simibubi.create.foundation.render.CustomRenderPipeline;
 
 @Mixin(RenderPipeline.class)

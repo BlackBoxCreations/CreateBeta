@@ -6,8 +6,8 @@ import net.createmod.catnip.gui.element.ScreenElement;
 import net.createmod.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiPipeline;
 
 public class IconButton extends AbstractSimiWidget {
 
@@ -57,7 +57,7 @@ public class IconButton extends AbstractSimiWidget {
 
 	protected void drawBg(GuiGraphicsExtractor graphics, AllGuiTextures button) {
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			button.location,
 			getX(),
 			getY(),

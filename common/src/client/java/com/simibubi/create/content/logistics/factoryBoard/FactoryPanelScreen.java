@@ -38,7 +38,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class FactoryPanelScreen extends AbstractSimiScreen {
@@ -511,7 +510,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 	}
 
 	public void playButtonSound() {
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f));
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.25f));
 	}
 
 	@Override
@@ -535,7 +534,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 				if (itemStack.stack.isEmpty()) {
 					return true;
 				}
-				itemStack.count = Mth.clamp(
+				itemStack.count = Math.clamp(
 					(int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
 						10 : 1)), 1, itemStack.stack.getMaxStackSize()
 				);
@@ -548,7 +547,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 			int outputY = y + 48;
 			if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
 				BigItemStack itemStack = outputConfig;
-				itemStack.count = Mth.clamp(
+				itemStack.count = Math.clamp(
 					(int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
 						10 : 1)), 1, itemStack.stack.getMaxStackSize()
 				);

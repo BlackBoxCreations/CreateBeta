@@ -1,6 +1,5 @@
 package com.simibubi.create.infrastructure.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -14,23 +13,25 @@ import net.minecraft.world.level.block.CommandBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.StringArgument;
 
 /**
  * Find and replace across every command block in an area.
  */
 public class ReplaceInCommandBlocksCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
-		return Commands.literal("replaceInCommandBlocks").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		return Commands.literal("replaceInCommandBlocks").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("begin", BlockPosArgument.blockPos())
 				.then(Commands.argument("end", BlockPosArgument.blockPos())
-					.then(Commands.argument("toReplace", StringArgumentType.string())
-						.then(Commands.argument("replaceWith", StringArgumentType.string()).executes(ctx -> {
+					.then(Commands.argument("toReplace", StringArgument.string())
+						.then(Commands.argument("replaceWith", StringArgument.string()).executes(ctx -> {
 							doReplace(
 								ctx.getSource(),
 								BlockPosArgument.getLoadedBlockPos(ctx, "begin"),
 								BlockPosArgument.getLoadedBlockPos(ctx, "end"),
-								StringArgumentType.getString(ctx, "toReplace"),
-								StringArgumentType.getString(ctx, "replaceWith")
+								StringArgument.getString(ctx, "toReplace"),
+								StringArgument.getString(ctx, "replaceWith")
 							);
 							return 1;
 						})))));

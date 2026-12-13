@@ -426,7 +426,6 @@ public class Train {
 					}
 				}
 
-
 				if (entries > 0) {
 					actual = total / entries;
 				}
@@ -448,7 +447,7 @@ public class Train {
 		}
 
 		if (!stalled && speedBeforeStall != null) {
-			speed = Mth.clamp(speedBeforeStall, -1, 1);
+			speed = Math.clamp(speedBeforeStall, -1, 1);
 			speedBeforeStall = null;
 		}
 
@@ -830,7 +829,7 @@ public class Train {
 		if (derailed) {
 			return;
 		}
-		speed = -Mth.clamp(speed, -0.5, 0.5);
+		speed = -Math.clamp(speed, -0.5, 0.5);
 		derailed = true;
 		graph = null;
 		status.crash();

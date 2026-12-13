@@ -22,7 +22,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class AddressEditBox extends EditBox {
 
@@ -89,7 +88,7 @@ public class AddressEditBox extends EditBox {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (destinationSuggestions.mouseScrolled(Mth.clamp(scrollY, -1.0D, 1.0D))) {
+		if (destinationSuggestions.mouseScrolled(Math.clamp(scrollY, -1.0D, 1.0D))) {
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -128,17 +127,14 @@ public class AddressEditBox extends EditBox {
 
 	@SuppressWarnings("DataFlowIssue")
 	@Override
-	public void extractWidgetRenderState(
-		GuiGraphicsExtractor pGuiGraphics,
-		int pMouseX,
-		int pMouseY,
-		float pPartialTick
-	) {
-		super.extractWidgetRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+	public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
+		int pMouseX = pGuiGraphics.mouseX();
+		int pMouseY = pGuiGraphics.mouseY();
+		super.extractWidgetRenderState(pGuiGraphics);
 		if (isVisible() && preeditOverlay == emptyOverlay) {
 			pGuiGraphics.setPreeditOverlay(null);
 		}
-		destinationSuggestions.extractRenderState(pGuiGraphics, pMouseX, pMouseY);
+		destinationSuggestions.extractRenderState(pGuiGraphics);
 
 		if (!destinationSuggestions.isEmpty()) {
 			return;

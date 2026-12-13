@@ -46,7 +46,7 @@ public class BlueprintMenu extends GhostItemMenu<BlueprintSection> {
 		}
 
 		addSlot(new BlueprintCraftSlot(ghostInventory, index++, 123, 40));
-		addSlot(new Slot(ghostInventory, index++, 135, 57));
+		addSlot(new Slot(ghostInventory, index++, 135, 57, Slot.Section.CONTAINER));
 	}
 
 	public void onCraftMatrixChanged() {
@@ -124,7 +124,7 @@ public class BlueprintMenu extends GhostItemMenu<BlueprintSection> {
 
 	class BlueprintCraftSlot extends Slot {
 		public BlueprintCraftSlot(Container itemHandler, int index, int xPosition, int yPosition) {
-			super(itemHandler, index, xPosition, yPosition);
+			super(itemHandler, index, xPosition, yPosition, Slot.Section.CONTAINER);
 		}
 
 		@Override

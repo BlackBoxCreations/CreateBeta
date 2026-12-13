@@ -41,12 +41,7 @@ public final class FluidInteractionRegistry {
 	 * @param interaction the interaction data to check and perform
 	 */
 	public static synchronized void addInteraction(Fluid source, InteractionInformation interaction) {
-		if (source instanceof FlowingFluid flowableFluid) {
-			INTERACTIONS.computeIfAbsent(flowableFluid.getSource(), s -> new ArrayList<>()).add(interaction);
-			INTERACTIONS.computeIfAbsent(flowableFluid.getFlowing(), s -> new ArrayList<>()).add(interaction);
-		} else {
-			INTERACTIONS.computeIfAbsent(source, s -> new ArrayList<>()).add(interaction);
-		}
+		INTERACTIONS.computeIfAbsent(source, s -> new ArrayList<>()).add(interaction);
 	}
 
 	/**
@@ -152,11 +147,7 @@ public final class FluidInteractionRegistry {
 			this(
 				(level, currentPos, relativePos, currentState) -> {
 					FluidState state = level.getFluidState(relativePos);
-					Fluid fluid = state.getType();
-					if (!fluid.isSource(state) && fluid instanceof FlowingFluid flowableFluid) {
-						fluid = flowableFluid.getSource();
-					}
-					return fluid == type;
+					return state.getType() == type;
 				}, getState
 			);
 		}

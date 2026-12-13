@@ -1,6 +1,7 @@
 package com.simibubi.create.infrastructure.fluids;
 
 import com.simibubi.create.AllFluids;
+import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -20,7 +21,7 @@ public class BucketFluidInventory extends FluidItemInventoryWrapper {
 		if (stack.isOf(AllFluids.MILK)) {
 			return Items.MILK_BUCKET.getDefaultInstance();
 		}
-		return stack.getFluid().getBucket().getDefaultInstance();
+		return FluidHelper.getBucket(stack.getFluid()).getDefaultInstance();
 	}
 
 	public Fluid toFluid() {

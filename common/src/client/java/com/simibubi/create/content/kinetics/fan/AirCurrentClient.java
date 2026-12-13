@@ -4,7 +4,6 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 public class AirCurrentClient {
@@ -19,7 +18,7 @@ public class AirCurrentClient {
 
 		isClientPlayerInAirCurrent = true;
 
-		float pitch = (float) Mth.clamp(e.getDeltaMovement().length() * 0.5f, 0.5f, 2.0f);
+		float pitch = (float) Math.clamp(e.getDeltaMovement().length() * 0.5f, 0.5f, 2.0f);
 
 		if (flyingSound == null || flyingSound.isStopped()) {
 			flyingSound = new AirCurrentSound(SoundEvents.ELYTRA_FLYING, pitch);

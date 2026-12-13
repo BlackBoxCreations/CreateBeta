@@ -21,7 +21,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -138,8 +137,8 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity implements Displa
 			return;
 		}
 
-		float volume = Mth.clamp(activeFlaps / 20.0f, 0.25f, 1.5f);
-		float bgVolume = Mth.clamp(activeFlaps / 40.0f, 0.25f, 1.0f);
+		float volume = Math.clamp(activeFlaps / 20.0f, 0.25f, 1.5f);
+		float bgVolume = Math.clamp(activeFlaps / 40.0f, 0.25f, 1.0f);
 		BlockPos middle = worldPosition.relative(getDirection().getClockWise(), xSize / 2)
 			.relative(Direction.DOWN, ySize / 2);
 		AllSoundEvents.SCROLL_VALUE.playAt(level, middle, volume, 0.56f, false);
@@ -147,7 +146,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity implements Displa
 			middle.getX(),
 			middle.getY(),
 			middle.getZ(),
-			SoundEvents.CALCITE_HIT,
+			SoundEvents.CALCITE.hitSound().orElseThrow().value(),
 			SoundSource.BLOCKS,
 			0.35f * bgVolume,
 			1.95f,
@@ -300,7 +299,7 @@ public class FlapDisplayBlockEntity extends KineticBlockEntity implements Displa
 	}
 
 	public int getLineIndexAt(double yCoord) {
-		return (int) Mth.clamp(Math.floor(2 * (worldPosition.getY() - yCoord + 1)), 0, ySize * 2);
+		return (int) Math.clamp(Math.floor(2 * (worldPosition.getY() - yCoord + 1)), 0, ySize * 2);
 	}
 
 	@Nullable

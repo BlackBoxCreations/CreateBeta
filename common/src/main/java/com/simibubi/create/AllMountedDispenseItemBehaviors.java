@@ -30,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BeehiveBlock;
@@ -49,7 +50,10 @@ public class AllMountedDispenseItemBehaviors {
 			}
 
 			if (context.world instanceof ServerLevel serverLevel) {
-				EntityType<?> type = SpawnEggItem.getType(stack);
+				EntityType<?> type = TypedEntityData.getType(stack);
+				if (type == null) {
+					return super.execute(stack, context, pos, facing);
+				}
 				BlockPos offset = BlockPos.containing(facing.x + 0.7, facing.y + 0.7, facing.z + 0.7);
 				Entity entity = type.spawn(
 					serverLevel,
@@ -107,7 +111,7 @@ public class AllMountedDispenseItemBehaviors {
 
 		@Override
 		protected void playSound(LevelAccessor level, BlockPos pos) {
-			level.levelEvent(LevelEvent.SOUND_FIREWORK_SHOOT, pos, 0);
+			level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_SHOOT.value(), SoundSource.BLOCKS, 1, 1.2f);
 		}
 	};
 	private static final MountedDispenseBehavior FIRE_CHARGE = new DefaultMountedDispenseBehavior() {

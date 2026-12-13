@@ -198,7 +198,7 @@ public class ContraptionCollider {
 					entity.getX(),
 					entity.getY(),
 					entity.getZ(),
-					SoundEvents.SLIME_BLOCK_FALL,
+					SoundEvents.SLIME_BLOCK.fallSound().orElseThrow(),
 					SoundSource.BLOCKS,
 					0.5f,
 					1

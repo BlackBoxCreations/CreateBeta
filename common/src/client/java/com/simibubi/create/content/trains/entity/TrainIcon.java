@@ -4,9 +4,8 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.TrainIconType;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-
+import net.minecraft.client.gui.GuiPipeline;
 
 public record TrainIcon(TrainIconType type, Identifier sheet, int x, int y) {
 	public static final Identifier ASSEMBLE = Identifier.fromNamespaceAndPath(Create.ID, "textures/gui/assemble.png");
@@ -16,7 +15,7 @@ public record TrainIcon(TrainIconType type, Identifier sheet, int x, int y) {
 	public int render(int lengthOrEngine, GuiGraphicsExtractor graphics, int x, int y) {
 		int offset = getIconOffset(lengthOrEngine);
 		int width = getIconWidth(lengthOrEngine);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, sheet, x, y, this.x + offset, this.y, width, 10, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, sheet, x, y, this.x + offset, this.y, width, 10, 256, 256);
 		return width;
 	}
 

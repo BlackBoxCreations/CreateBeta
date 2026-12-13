@@ -2,25 +2,23 @@ package com.simibubi.create.content.materials;
 
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
+import com.simibubi.create.Create;
+
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class ExperienceBlock extends Block {
-	public static final SoundType SOUND = new SoundType(
-		1,
-		0.5f,
-		SoundEvents.AMETHYST_BLOCK_BREAK,
-		SoundEvents.AMETHYST_BLOCK_STEP,
-		SoundEvents.AMETHYST_BLOCK_PLACE,
-		SoundEvents.AMETHYST_BLOCK_HIT,
-		SoundEvents.AMETHYST_BLOCK_FALL
-	);
+	/**
+	 * Amethyst sounds a full octave down. Defined in data/create/block_sound_set/experience.json.
+	 */
+	public static final ResourceKey<BlockSoundSet> SOUND = ResourceKey.create(Registries.BLOCK_SOUND_SET, Create.asResource("experience"));
 
 	public ExperienceBlock(Properties pProperties) {
 		super(pProperties);

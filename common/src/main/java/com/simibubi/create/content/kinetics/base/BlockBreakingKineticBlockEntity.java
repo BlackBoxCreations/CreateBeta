@@ -12,7 +12,6 @@ import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -121,8 +120,8 @@ public abstract class BlockBreakingKineticBlockEntity extends KineticBlockEntity
 		}
 
 		float breakSpeed = getBreakSpeed();
-		destroyProgress += Mth.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
-		level.playSound(null, worldPosition, stateToBreak.getSoundType().getHitSound(), SoundSource.BLOCKS, 0.25f, 1);
+		destroyProgress += Math.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
+		stateToBreak.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.25f, 1));
 
 		if (destroyProgress >= 10) {
 			onBlockBroken(stateToBreak);

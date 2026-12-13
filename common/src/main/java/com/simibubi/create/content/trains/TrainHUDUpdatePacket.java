@@ -17,7 +17,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 
 public record TrainHUDUpdatePacket(UUID trainId,
 								   @Nullable Double throttle) implements ServerboundPacketPayload {
@@ -43,7 +42,7 @@ public record TrainHUDUpdatePacket(UUID trainId,
 
 		Double throttle = this.throttle();
 		if (throttle != null && Double.isFinite(throttle) && isNearTrain(player, train)) {
-			train.throttle = Mth.clamp(throttle, 1 / 18.0, 1);
+			train.throttle = Math.clamp(throttle, 1 / 18.0, 1);
 		}
 	}
 
