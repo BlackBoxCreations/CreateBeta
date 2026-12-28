@@ -1,0 +1,309 @@
+package com.simibubi.create.content.contraptions.mounted;
+
+import static com.simibubi.create.Create.LOGGER;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.apache.commons.lang3.tuple.MutablePair;
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.simibubi.create.api.contraption.ContraptionMovementSetting;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.Contraption;
+import com.simibubi.create.content.contraptions.OrientedContraptionEntity;
+import com.simibubi.create.content.contraptions.actors.psi.PortableStorageInterfaceMovement;
+import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.simibubi.create.content.contraptions.data.ContraptionPickupLimiting;
+import com.simibubi.create.content.kinetics.deployer.DeployerPlayer;
+import com.simibubi.create.foundation.advancement.AllAdvancements;
+import com.simibubi.create.infrastructure.config.AllConfigs;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+
+public class MinecartContraptionItem extends Item {
+
+	private final EntityType<? extends AbstractMinecart> minecartType;
+
+	public static MinecartContraptionItem rideable(Properties builder) {
+		return new MinecartContraptionItem(EntityTypes.MINECART, builder);
+	}
+
+	public static MinecartContraptionItem furnace(Properties builder) {
+		return new MinecartContraptionItem(EntityTypes.FURNACE_MINECART, builder);
+	}
+
+	public static MinecartContraptionItem chest(Properties builder) {
+		return new MinecartContraptionItem(EntityTypes.CHEST_MINECART, builder);
+	}
+
+	@Override
+	public boolean canFitInsideContainerItems() {
+		return AllConfigs.server().kinetics.minecartContraptionInContainers.get();
+	}
+
+	private MinecartContraptionItem(EntityType<? extends AbstractMinecart> minecartTypeIn, Properties builder) {
+		super(builder.dispensed(MinecartContraptionDispenseBehavior.BEHAVIORS));
+		minecartType = minecartTypeIn;
+	}
+
+	boolean placeMinecart(ServerLevel level, double x, double y, double z, ItemStack stack, @Nullable Direction facing) {
+		AbstractMinecart cart = createMinecart(level, x, y, z, stack, null);
+		if (cart == null) {
+			return false;
+		}
+		level.addFreshEntity(cart);
+		addContraptionToMinecart(level, stack, cart, facing);
+		return true;
+	}
+
+	@Nullable
+	private AbstractMinecart createMinecart(
+		ServerLevel level,
+		double x,
+		double y,
+		double z,
+		ItemStack stack,
+		@Nullable Player player
+	) {
+		if (!(minecartType.create(level, EntitySpawnReason.SPAWN_ITEM_USE) instanceof AbstractMinecart cart)) {
+			return null;
+		}
+		cart.setInitialPos(x, y, z);
+		EntityType.<AbstractMinecart>createDefaultStackConfig(level, stack, player).apply(cart);
+		if (cart.getBehavior() instanceof NewMinecartBehavior behavior) {
+			BlockPos railPos = cart.getCurrentBlockPosOrRailBelow();
+			behavior.adjustToRails(railPos, level.getBlockState(railPos), true);
+		}
+		return cart;
+	}
+
+	@Override
+	public InteractionResult useOn(UseOnContext context) {
+		Level world = context.getLevel();
+		BlockPos blockpos = context.getClickedPos();
+		BlockState blockstate = world.getBlockState(blockpos);
+		if (!blockstate.is(BlockTags.RAILS)) {
+			return InteractionResult.FAIL;
+		}
+		ItemStack itemstack = context.getItemInHand();
+		if (world instanceof ServerLevel serverlevel) {
+			RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock abstractRailBlock ?
+				blockstate.getValue(abstractRailBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
+			double d0 = 0.0D;
+			if (railshape.isSlope()) {
+				d0 = 0.5D;
+			}
+
+			AbstractMinecart abstractminecartentity = createMinecart(
+				serverlevel,
+				blockpos.getX() + 0.5D,
+				blockpos.getY() + 0.0625D + d0,
+				blockpos.getZ() + 0.5D,
+				itemstack,
+				context.getPlayer()
+			);
+			if (abstractminecartentity == null) {
+				return InteractionResult.FAIL;
+			}
+			if (itemstack.has(DataComponents.CUSTOM_NAME)) {
+				abstractminecartentity.setCustomName(itemstack.getHoverName());
+			}
+			Player player = context.getPlayer();
+			world.addFreshEntity(abstractminecartentity);
+			addContraptionToMinecart(
+				world,
+				itemstack,
+				abstractminecartentity,
+				player == null ? null : player.getDirection()
+			);
+		}
+
+		itemstack.shrink(1);
+		return InteractionResult.SUCCESS;
+	}
+
+	public static void addContraptionToMinecart(
+		Level world,
+		ItemStack itemstack,
+		AbstractMinecart cart,
+		@Nullable Direction newFacing
+	) {
+		if (itemstack.has(AllDataComponents.MINECRAFT_CONTRAPTION_DATA)) {
+			CompoundTag contraptionTag = itemstack.get(AllDataComponents.MINECRAFT_CONTRAPTION_DATA);
+
+			Direction intialOrientation = contraptionTag.read("InitialOrientation", Direction.CODEC)
+				.orElse(Direction.DOWN);
+
+			try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(
+				cart.problemPath(),
+				LOGGER
+			)) {
+				Contraption mountedContraption = Contraption.fromData(
+					world,
+					TagValueInput.create(logging, world.registryAccess(), contraptionTag),
+					false
+				);
+				OrientedContraptionEntity contraptionEntity =
+					newFacing == null ? OrientedContraptionEntity.create(world, mountedContraption, intialOrientation) :
+						OrientedContraptionEntity.createAtYaw(
+							world,
+							mountedContraption,
+							intialOrientation,
+							newFacing.toYRot()
+						);
+
+				contraptionEntity.startRiding(cart);
+				contraptionEntity.setPos(cart.getX(), cart.getY(), cart.getZ());
+				world.addFreshEntity(contraptionEntity);
+			}
+		}
+	}
+
+	public static InteractionResult wrenchCanBeUsedToPickUpMinecartContraptions(
+		Player player,
+		InteractionHand hand,
+		Entity entity
+	) {
+		if (player == null || entity == null) {
+			return null;
+		}
+		if (!AllConfigs.server().kinetics.survivalContraptionPickup.get() && !player.isCreative()) {
+			return null;
+		}
+
+		ItemStack wrench = player.getItemInHand(hand);
+		if (!AllItems.WRENCH.isIn(wrench)) {
+			return null;
+		}
+		if (entity instanceof AbstractContraptionEntity) {
+			entity = entity.getVehicle();
+		}
+		if (!(entity instanceof AbstractMinecart cart)) {
+			return null;
+		}
+		if (!entity.isAlive()) {
+			return null;
+		}
+		if (player instanceof DeployerPlayer dfp && dfp.isOnMinecartContraption()) {
+			return null;
+		}
+		EntityType<?> type = cart.getType();
+		if (type != EntityTypes.MINECART && type != EntityTypes.FURNACE_MINECART && type != EntityTypes.CHEST_MINECART) {
+			return null;
+		}
+		List<Entity> passengers = cart.getPassengers();
+		if (passengers.isEmpty() || !(passengers.getFirst() instanceof OrientedContraptionEntity oce)) {
+			return null;
+		}
+		Contraption contraption = oce.getContraption();
+
+		if (ContraptionMovementSetting.isNoPickup(contraption.getBlocks().values())) {
+			player.sendOverlayMessage(Component.translatable("create.contraption.minecart_contraption_illegal_pickup")
+				.withStyle(ChatFormatting.RED));
+			return null;
+		}
+
+		Level world = player.level();
+		if (world.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+
+		contraption.stop(world);
+
+		for (MutablePair<StructureBlockInfo, MovementContext> pair : contraption.getActors()) {
+			if (MovementBehaviour.REGISTRY.get(pair.left.state()) instanceof PortableStorageInterfaceMovement psim) {
+				psim.reset(pair.right);
+			}
+		}
+
+		ItemStack generatedStack = create(type, oce);
+		generatedStack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
+
+		if (!generatedStack.isEmpty()) {
+			Optional<Tag> result = ItemStack.CODEC.encodeStart(
+				world.registryAccess()
+					.createSerializationContext(NbtOps.INSTANCE), generatedStack
+			).result();
+			if (result.isPresent() && ContraptionPickupLimiting.isTooLargeForPickup(result.get())) {
+				player.sendOverlayMessage(Component.translatable("create.contraption.minecart_contraption_too_big")
+					.withStyle(ChatFormatting.RED));
+				return null;
+			}
+		}
+
+		if (contraption.getBlocks().size() > 200 && player instanceof ServerPlayer serverPlayer) {
+			AllAdvancements.CART_PICKUP.trigger(serverPlayer);
+		}
+
+		player.getInventory().placeItemBackInInventory(generatedStack, Prediction.SERVER_ONLY);
+		oce.discard();
+		entity.discard();
+		return InteractionResult.SUCCESS;
+	}
+
+	public static ItemStack create(EntityType<?> type, OrientedContraptionEntity entity) {
+		ItemStack stack = ItemStack.EMPTY;
+
+		if (type == EntityTypes.MINECART) {
+			stack = AllItems.MINECART_CONTRAPTION.get().getDefaultInstance();
+		} else if (type == EntityTypes.FURNACE_MINECART) {
+			stack = AllItems.FURNACE_MINECART_CONTRAPTION.get().getDefaultInstance();
+		} else if (type == EntityTypes.CHEST_MINECART) {
+			stack = AllItems.CHEST_MINECART_CONTRAPTION.get().getDefaultInstance();
+		}
+
+		if (stack.isEmpty()) {
+			return stack;
+		}
+
+		try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(
+			entity.problemPath(),
+			LOGGER
+		)) {
+			TagValueOutput view = TagValueOutput.createWithContext(logging, entity.registryAccess());
+			entity.getContraption().write(view, false);
+			view.discard("UUID");
+			view.discard("Pos");
+			view.discard("Motion");
+			view.store("InitialOrientation", Direction.CODEC, entity.getInitialOrientation());
+			stack.set(AllDataComponents.MINECRAFT_CONTRAPTION_DATA, view.buildResult());
+		}
+
+		return stack;
+	}
+}

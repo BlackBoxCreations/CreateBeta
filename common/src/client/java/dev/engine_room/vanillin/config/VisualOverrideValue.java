@@ -1,0 +1,18 @@
+package dev.engine_room.vanillin.config;
+
+import org.jspecify.annotations.Nullable;
+
+public enum VisualOverrideValue {
+	DEFAULT, DISABLE;
+
+	@Nullable
+	public static VisualOverrideValue parse(String string) {
+		if (string.equals("default")) {
+			return DEFAULT;
+		}
+		if (string.equals("disable")) {
+			return DISABLE;
+		}
+		return null;
+	}
+}

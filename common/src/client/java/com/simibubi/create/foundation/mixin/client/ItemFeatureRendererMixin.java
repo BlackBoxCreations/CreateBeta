@@ -1,0 +1,27 @@
+package com.simibubi.create.foundation.mixin.client;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import dev.engine_room.flywheel.lib.model.baked.BakedItemModelBufferer.ItemMeshEmitterProvider;
+import dev.engine_room.flywheel.lib.model.baked.DualVertexConsumer;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+
+@Mixin(ItemFeatureRenderer.class)
+public class ItemFeatureRendererMixin {
+	@WrapOperation(method = "getFoilBuffer(Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/rendertype/RenderType;ZZ)Lcom/mojang/blaze3d/vertex/VertexConsumer;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexMultiConsumer;create(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/VertexConsumer;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
+	private static VertexConsumer getItemGlintConsumer(
+		VertexConsumer first,
+		VertexConsumer second,
+		Operation<VertexConsumer> original
+	) {
+		if (provider instanceof ItemMeshEmitterProvider) {
+			return new DualVertexConsumer(first, second);
+		}
+		return original.call(first, second);
+	}
+}

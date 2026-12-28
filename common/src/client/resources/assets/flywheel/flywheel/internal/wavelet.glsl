@@ -1,0 +1,326 @@
+#ifdef _FLW_OIT
+#define TRANSPARENCY_WAVELET_RANK 3
+#define TRANSPARENCY_WAVELET_COEFFICIENT_COUNT 16
+
+void add_to_index(inout vec4[4] coefficients, int index, float addend) {
+    coefficients[index >> 2][index & 3] = addend;
+}
+
+void add_absorbance(inout vec4[4] coefficients, float signal, float depth) {
+    depth *= float(TRANSPARENCY_WAVELET_COEFFICIENT_COUNT-1) / TRANSPARENCY_WAVELET_COEFFICIENT_COUNT;
+
+    int index = clamp(int(floor(depth * TRANSPARENCY_WAVELET_COEFFICIENT_COUNT)), 0, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    index += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+
+    for (int i = 0; i < (TRANSPARENCY_WAVELET_RANK+1); ++i) {
+        int power = TRANSPARENCY_WAVELET_RANK - i;
+        int new_index = (index - 1) >> 1;
+        float k = float((new_index + 1) & ((1 << power) - 1));
+
+        int wavelet_sign = ((index & 1) << 1) - 1;
+        float wavelet_phase = ((index + 1) & 1) * exp2(-power);
+        float addend = fma(fma(-exp2(-power), k, depth), wavelet_sign, wavelet_phase) * exp2(power * 0.5) * signal;
+        add_to_index(coefficients, new_index, addend);
+
+        index = new_index;
+    }
+
+    float addend = fma(signal, -depth, signal);
+    add_to_index(coefficients, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1, addend);
+}
+
+void add_transmittance(inout vec4[4] coefficients, float transmittance, float depth) {
+    float absorbance = -log(max(transmittance, 0.00001));
+    add_absorbance(coefficients, absorbance, depth);
+}
+
+float get_coefficients(in sampler2DArray coefficients, int index) {
+    return texelFetch(coefficients, ivec3(gl_FragCoord.xy, index >> 2), 0)[index & 3];
+}
+
+float total_absorbance(in sampler2DArray coefficients) {
+    float scale_coefficient = get_coefficients(coefficients, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    if (scale_coefficient == 0) {
+        return 0;
+    }
+
+    int index_b = TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+
+    index_b += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+
+    float b = scale_coefficient;
+
+    for (int i = 0; i < (TRANSPARENCY_WAVELET_RANK+1); ++i) {
+        int power = TRANSPARENCY_WAVELET_RANK - i;
+
+        int new_index_b = (index_b - 1) >> 1;
+        int wavelet_sign_b = ((index_b & 1) << 1) - 1;
+        float coeff_b = get_coefficients(coefficients, new_index_b);
+        b -= exp2(float(power) * 0.5) * coeff_b * wavelet_sign_b;
+        index_b = new_index_b;
+    }
+
+    return b;
+}
+
+float absorbance(in sampler2DArray coefficients, float depth) {
+    float scale_coefficient = get_coefficients(coefficients, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    if (scale_coefficient == 0) {
+        return 0;
+    }
+
+    depth *= float(TRANSPARENCY_WAVELET_COEFFICIENT_COUNT-1) / TRANSPARENCY_WAVELET_COEFFICIENT_COUNT;
+
+    float coefficient_depth = depth * TRANSPARENCY_WAVELET_COEFFICIENT_COUNT;
+    int index_b = clamp(int(floor(coefficient_depth)), 0, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    bool sample_a = index_b >= 1;
+    int index_a = sample_a ? (index_b - 1) : index_b;
+
+    index_b += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+    index_a += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+
+    float b = scale_coefficient;
+    float a = sample_a ? scale_coefficient : 0;
+
+    for (int i = 0; i < (TRANSPARENCY_WAVELET_RANK+1); ++i) {
+        int power = TRANSPARENCY_WAVELET_RANK - i;
+
+        int new_index_b = (index_b - 1) >> 1;
+        int wavelet_sign_b = ((index_b & 1) << 1) - 1;
+        float coeff_b = get_coefficients(coefficients, new_index_b);
+        b -= exp2(float(power) * 0.5) * coeff_b * wavelet_sign_b;
+        index_b = new_index_b;
+
+        if (sample_a) {
+            int new_index_a = (index_a - 1) >> 1;
+            int wavelet_sign_a = ((index_a & 1) << 1) - 1;
+            float coeff_a = (new_index_a == new_index_b) ? coeff_b : get_coefficients(coefficients, new_index_a);
+            a -= exp2(float(power) * 0.5) * coeff_a * wavelet_sign_a;
+            index_a = new_index_a;
+        }
+    }
+
+    float t = coefficient_depth >= TRANSPARENCY_WAVELET_COEFFICIENT_COUNT ? 1.0 : fract(coefficient_depth);
+
+    return mix(a, b, t);
+}
+
+float signal_corrected_absorbance(in sampler2DArray coefficients, float depth, float signal) {
+    float scale_coefficient = get_coefficients(coefficients, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    if (scale_coefficient == 0) {
+        return 0;
+    }
+
+    depth *= float(TRANSPARENCY_WAVELET_COEFFICIENT_COUNT-1) / TRANSPARENCY_WAVELET_COEFFICIENT_COUNT;
+
+    float scale_coefficient_addend = fma(signal, -depth, signal);
+    scale_coefficient -= scale_coefficient_addend;
+
+    float coefficient_depth = depth * TRANSPARENCY_WAVELET_COEFFICIENT_COUNT;
+    int index_b = clamp(int(floor(coefficient_depth)), 0, TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1);
+    bool sample_a = index_b >= 1;
+    int index_a = sample_a ? (index_b - 1) : index_b;
+
+    index_b += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+    index_a += TRANSPARENCY_WAVELET_COEFFICIENT_COUNT - 1;
+
+    float b = scale_coefficient;
+    float a = sample_a ? scale_coefficient : 0;
+
+    for (int i = 0; i < (TRANSPARENCY_WAVELET_RANK+1); ++i) {
+        int power = TRANSPARENCY_WAVELET_RANK - i;
+
+        int new_index_b = (index_b - 1) >> 1;
+        int wavelet_sign_b = ((index_b & 1) << 1) - 1;
+        float coeff_b = get_coefficients(coefficients, new_index_b);
+
+        float wavelet_phase_b = ((index_b + 1) & 1) * exp2(-power);
+        float k = float((new_index_b + 1) & ((1 << power) - 1));
+        float addend = fma(fma(-exp2(-power), k, depth), wavelet_sign_b, wavelet_phase_b) * exp2(power * 0.5) * signal;
+        coeff_b -= addend;
+
+        b -= exp2(float(power) * 0.5) * coeff_b * wavelet_sign_b;
+        index_b = new_index_b;
+
+        if (sample_a) {
+            int new_index_a = (index_a - 1) >> 1;
+            int wavelet_sign_a = ((index_a & 1) << 1) - 1;
+            float coeff_a = (new_index_a == new_index_b) ? coeff_b : get_coefficients(coefficients, new_index_a);
+            a -= exp2(float(power) * 0.5) * coeff_a * wavelet_sign_a;
+            index_a = new_index_a;
+        }
+    }
+
+    float t = coefficient_depth >= TRANSPARENCY_WAVELET_COEFFICIENT_COUNT ? 1.0 : fract(coefficient_depth);
+
+    return mix(a, b, t);
+}
+
+#define ABSORBANCE_TO_TRANSMITTANCE(a) clamp(exp(-(a)), 0., 1.)
+
+float total_transmittance(in sampler2DArray coefficients) {
+    return ABSORBANCE_TO_TRANSMITTANCE(total_absorbance(coefficients));
+}
+
+float transmittance(in sampler2DArray coefficients, float depth) {
+    return ABSORBANCE_TO_TRANSMITTANCE(absorbance(coefficients, depth));
+}
+
+float signal_corrected_transmittance(in sampler2DArray coefficients, float depth, float signal) {
+    return ABSORBANCE_TO_TRANSMITTANCE(signal_corrected_absorbance(coefficients, depth, signal));
+}
+#elif defined(OIT)
+const float OIT_FULLY_OPAQUE_ALPHA = 0.99;
+const float OIT_FULLY_OPAQUE_TOTAL_TRANSMITTANCE = 0.02;
+float deviceToLinearDepth(float deviceDepth) {
+    #ifndef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
+    deviceDepth = (deviceDepth - 0.5) * 2.0;
+    #endif
+    return flw_projection[3][2] / (deviceDepth + flw_projection[2][2]);
+}
+float toAbsorbance(float transmittance) {
+    return clamp(-log(max(transmittance, 0.0001)), 0, 4.0);
+}
+float toTransmittance(float absorbance) {
+    return clamp(exp(-absorbance), 0.0001, 1.0);
+}
+#if defined(OIT_TRANSMITTANCE) || defined(OIT_ACCUMULATE)
+uniform sampler2D _flw_depthRange;
+const float OIT_HIGH_PRECISION_DEPTH_THRESHOLD = 10.0;
+const int OIT_LOW_PRECISION_DEPTH_BINS = 2;
+float normalizeDepth(float fragmentDeviceDepth) {
+    vec4 depthBoundsSample = texelFetch(_flw_depthRange, ivec2(gl_FragCoord.xy), 0);
+    float closestBoundLinearDepthNegated = depthBoundsSample.r;
+    float closestBoundLinearDepth = -closestBoundLinearDepthNegated;
+    float furthestBoundLinearDepth = depthBoundsSample.g;
+
+    float fragmentLinearDepth = deviceToLinearDepth(fragmentDeviceDepth);
+    float range = max(furthestBoundLinearDepth - closestBoundLinearDepth, 0.0001);
+    float depthWithinBounds = clamp(fragmentLinearDepth - closestBoundLinearDepth, 0.0, range);
+
+    const float depthFractionWithHighPrecision = float(OIT_NUMBER_OF_DEPTH_BINS - OIT_LOW_PRECISION_DEPTH_BINS) / float(OIT_NUMBER_OF_DEPTH_BINS);
+    float depthWithHighPrecision = depthFractionWithHighPrecision * range;
+
+    if (depthWithHighPrecision <= OIT_HIGH_PRECISION_DEPTH_THRESHOLD) {
+        return depthWithinBounds / range;
+    } else if (depthWithinBounds <= OIT_HIGH_PRECISION_DEPTH_THRESHOLD) {
+        return (depthWithinBounds / OIT_HIGH_PRECISION_DEPTH_THRESHOLD) * depthFractionWithHighPrecision;
+    } else {
+        return depthFractionWithHighPrecision + ((depthWithinBounds - OIT_HIGH_PRECISION_DEPTH_THRESHOLD) / (range - OIT_HIGH_PRECISION_DEPTH_THRESHOLD)) * (1.0 - depthFractionWithHighPrecision);
+    }
+}
+#endif
+#if defined(OIT_DEPTH_BOUNDS)
+layout(location = 0) out vec4 _flw_depthRange_out;
+void calculateDepthBounds(float fragmentDeviceDepth, float alpha) {
+    float fragmentLinearDepth = deviceToLinearDepth(fragmentDeviceDepth);
+    float opaqueFragmentDeviceDepth = alpha > OIT_FULLY_OPAQUE_ALPHA ? fragmentDeviceDepth : 0.0;
+    _flw_depthRange_out = vec4(-fragmentLinearDepth, fragmentLinearDepth, fragmentDeviceDepth, opaqueFragmentDeviceDepth);
+}
+#elif defined(OIT_TRANSMITTANCE)
+layout(location = 0) out vec4 bins[OIT_TRANSMITTANCE_TARGET_COUNT];
+void addTransmittance(float transmittance, float deviceDepth) {
+    float absorbance = toAbsorbance(transmittance);
+
+    float depthBinIndexF = normalizeDepth(deviceDepth) * float(OIT_NUMBER_OF_DEPTH_BINS - 1);
+    int depthBinIndex = int(floor(depthBinIndexF));
+
+    float absorbanceInThisBin = absorbance * (1.0 - fract(depthBinIndexF));
+
+    for (int attachmentIndex = 0; attachmentIndex < OIT_TRANSMITTANCE_TARGET_COUNT; attachmentIndex++) {
+        for (int i = 0; i < 4; i++) {
+            int outputDepthBinIndex = attachmentIndex * 4 + i;
+            bins[attachmentIndex][i] = outputDepthBinIndex > depthBinIndex
+            ? absorbance
+            : (outputDepthBinIndex == depthBinIndex ? absorbanceInThisBin : 0.0);
+        }
+    }
+    #ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
+    gl_FragDepth = deviceDepth;
+    #endif
+}
+#elif defined(OIT_ACCUMULATE)
+uniform sampler2D _flw_coeffs0;
+#if OIT_TRANSMITTANCE_TARGET_COUNT > 1
+uniform sampler2D _flw_coeffs1;
+#endif
+#if OIT_TRANSMITTANCE_TARGET_COUNT > 2
+uniform sampler2D _flw_coeffs2;
+#endif
+#if OIT_TRANSMITTANCE_TARGET_COUNT > 3
+uniform sampler2D _flw_coeffs3;
+#endif
+layout (location = 0) out vec4 _flw_accumulate;
+float sampleAbsorbance(float bins[OIT_NUMBER_OF_DEPTH_BINS], float originalDepth, float currentAbsorbance) {
+    float totalAbsorbance = bins[OIT_NUMBER_OF_DEPTH_BINS - 1];
+    if (totalAbsorbance == 0) {
+        return 0.0;
+    }
+
+    float depthMeasuredInBins = originalDepth * (OIT_NUMBER_OF_DEPTH_BINS - 1);
+    float depthWithinBin = fract(depthMeasuredInBins);
+
+    int indexB = clamp(int(floor(depthMeasuredInBins)), 0, OIT_NUMBER_OF_DEPTH_BINS - 1);
+    bool shouldSampleA = indexB >= 1;
+    int indexA = shouldSampleA ? (indexB - 1) : indexB;
+
+    float sampleB = bins[indexB] - currentAbsorbance * (1.0 - depthWithinBin);
+    float sampleA = shouldSampleA ? bins[indexA] : 0.0;
+
+    float lerpAlpha = depthMeasuredInBins >= OIT_NUMBER_OF_DEPTH_BINS ? 1.0 : depthWithinBin;
+
+    return mix(sampleA, sampleB, lerpAlpha);
+}
+float sampleTransmittance(ivec2 pos, float depth, float currentTransmittance) {
+    float bins[OIT_NUMBER_OF_DEPTH_BINS];
+    vec4 binsSamples[OIT_TRANSMITTANCE_TARGET_COUNT];
+    binsSamples[0] = texelFetch(_flw_coeffs0, pos, 0);
+    #if OIT_TRANSMITTANCE_TARGET_COUNT > 1
+    binsSamples[1] = texelFetch(_flw_coeffs1, pos, 0);
+    #endif
+    #if OIT_TRANSMITTANCE_TARGET_COUNT > 2
+    binsSamples[2] = texelFetch(_flw_coeffs2, pos, 0);
+    #endif
+    #if OIT_TRANSMITTANCE_TARGET_COUNT > 3
+    binsSamples[3] = texelFetch(_flw_coeffs3, pos, 0);
+    #endif
+    for (int i = 0; i < OIT_TRANSMITTANCE_TARGET_COUNT; i++) {
+        for (int j = 0; j < 4; j++) {
+            bins[i * 4 + j] = binsSamples[i][j];
+        }
+    }
+    return toTransmittance(sampleAbsorbance(bins, depth, toAbsorbance(currentTransmittance)));
+}
+vec4 sampleColorForAccumulation(vec4 color, float deviceDepth) {
+    #ifdef OIT_ADDITIVE
+    float transmittance = 1.0;
+    float accumAlpha = 0.0;
+    #else
+    float transmittance = 1.0 - color.a;
+    float accumAlpha = color.a;
+    #endif
+    #ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
+    gl_FragDepth = deviceDepth;
+    #endif
+    float sampledTransmittance = sampleTransmittance(ivec2(gl_FragCoord.xy), normalizeDepth(deviceDepth), transmittance);
+    return vec4(color.rgb * color.a, accumAlpha) * sampledTransmittance;
+}
+vec4 sampleColorForAccumulation(vec4 color) {
+    return sampleColorForAccumulation(color, gl_FragCoord.z);
+}
+#endif
+#ifdef OIT_ALPHA_ONLY
+void executeAlphaOnlyPhase(float deviceDepth, float alpha) {
+    #ifdef OIT_DEPTH_BOUNDS
+    if (alpha < 0.01) {
+        discard;
+    }
+    calculateDepthBounds(deviceDepth, alpha);
+    #elif defined(OIT_ADDITIVE)
+    discard;
+    #elif defined(OIT_TRANSMITTANCE)
+    addTransmittance(1.0 - alpha, deviceDepth);
+    #endif
+}
+#endif
+#endif

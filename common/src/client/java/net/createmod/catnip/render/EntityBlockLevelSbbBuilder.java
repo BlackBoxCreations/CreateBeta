@@ -1,0 +1,70 @@
+package net.createmod.catnip.render;
+
+import dev.engine_room.flywheel.lib.model.baked.AbstractMeshBuffer;
+import dev.engine_room.flywheel.lib.model.baked.QuadWriter;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
+
+public class EntityBlockLevelSbbBuilder extends EntityBlockSbbBuilder implements FluidRenderer.Output {
+	private int fluidX, fluidY, fluidZ;
+	private final FluidTemplateMeshBuffer[] fluidBuffers = new FluidTemplateMeshBuffer[]{
+		new FluidTemplateMeshBuffer(buffers[0]),
+		new FluidTemplateMeshBuffer(buffers[1]),
+		new FluidTemplateMeshBuffer(buffers[2]),
+	};
+
+	public EntityBlockLevelSbbBuilder() {
+		super();
+	}
+
+	public EntityBlockLevelSbbBuilder(EntityBlockSbbBuilder builder) {
+		super(builder);
+	}
+
+	public void prepareForFluid(BlockPos pos) {
+		fluidX = pos.getX() & -16;
+		fluidY = pos.getY() & -16;
+		fluidZ = pos.getZ() & -16;
+	}
+
+	@Override
+	public void put(
+		ChunkSectionLayer layer,
+		float x,
+		float y,
+		float z,
+		BakedQuad quad,
+		int tintColor,
+		int brightness,
+		int lightCoords
+	) {
+		QuadWriter.putFluidQuad(fluidBuffers[layer.ordinal()], x, y, z, quad, tintColor, brightness, lightCoords);
+	}
+
+	private class FluidTemplateMeshBuffer extends AbstractMeshBuffer {
+		private final TemplateMeshBuffer buffer;
+
+		public FluidTemplateMeshBuffer(TemplateMeshBuffer buffer) {
+			this.buffer = buffer;
+		}
+
+		@Override
+		public void addVertex(
+			float x,
+			float y,
+			float z,
+			int color,
+			float u,
+			float v,
+			int overlayCoords,
+			int lightCoords,
+			float nx,
+			float ny,
+			float nz
+		) {
+			buffer.addVertex(fluidX + x, fluidY + y, fluidZ + z, color, u, v, overlayCoords, lightCoords, nx, ny, nz);
+		}
+	}
+}
