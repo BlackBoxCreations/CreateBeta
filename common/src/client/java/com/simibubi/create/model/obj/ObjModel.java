@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
+package com.simibubi.create.model.obj;
+
+import com.simibubi.create.model.AbstractUnbakedModel;
+import com.simibubi.create.model.StandardModelParameters;
+
+import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
+import net.minecraft.resources.Identifier;
+
+public class ObjModel extends AbstractUnbakedModel {
+	private final ObjGeometry geometry;
+
+	public ObjModel(StandardModelParameters parameters, ObjGeometry geometry) {
+		super(parameters);
+		this.geometry = geometry;
+	}
+
+	@Override
+	public UnbakedGeometry geometry() {
+		return geometry;
+	}
+}

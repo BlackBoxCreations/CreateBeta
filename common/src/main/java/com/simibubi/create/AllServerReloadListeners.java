@@ -1,0 +1,15 @@
+package com.simibubi.create;
+
+import java.util.List;
+
+import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.foundation.recipe.RecipeFinder;
+import com.simibubi.create.foundation.recipe.trie.RecipeTrieFinder;
+import com.simibubi.create.foundation.utility.CreateResourceReloader;
+import com.simibubi.create.infrastructure.config.AllConfigs;
+
+public class AllServerReloadListeners {
+	public static List<CreateResourceReloader> all() {
+		return List.of(RecipeFinder.LISTENER, RecipeTrieFinder.LISTENER, BeltHelper.LISTENER, AllConfigs.LISTENER);
+	}
+}

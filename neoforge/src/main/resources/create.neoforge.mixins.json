@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "package": "com.simibubi.create.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlockItemMixin",
+    "BlockTransformerMixin",
+    "CommonHooksMixin",
+    "CopycatBlockEntityMixin",
+    "CopycatBlockMixin",
+    "EnchantedCountIncreaseFunctionMixin",
+    "FactoryPanelBlockMixin",
+    "FluidInteractionRegistryMixin",
+    "ItemResourceAccessor",
+    "RegistryLoadTaskAccessor",
+    "MetalScaffoldingBlockMixin",
+    "SchematicProcessorMixin",
+    "ServerPlayerGameModeMixin",
+    "SlipperinessControlBlockMixin",
+    "StickerBlockMixin",
+    "SyncedBlockEntityMixin"
+  ],
+  "client": [
+    "BlockEntityRenderDispatcherMixin",
+    "ModelBlockRendererMixin",
+    "ModelManagerMixin",
+    "MultiPlayerGameModeMixin",
+    "WrapperBlockStateModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

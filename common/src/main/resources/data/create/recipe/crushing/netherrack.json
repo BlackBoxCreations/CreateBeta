@@ -1,0 +1,32 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:not",
+    "value": {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "exnihilosequentia"
+      ]
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "exnihilosequentia"
+      }
+    }
+  ],
+  "type": "create:crushing",
+  "ingredient": "minecraft:netherrack",
+  "processing_time": 250,
+  "results": [
+    {
+      "id": "create:cinder_flour"
+    },
+    {
+      "chance": 0.5,
+      "id": "create:cinder_flour"
+    }
+  ]
+}

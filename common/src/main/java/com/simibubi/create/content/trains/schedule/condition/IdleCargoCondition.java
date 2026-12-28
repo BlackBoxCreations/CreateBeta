@@ -1,0 +1,25 @@
+package com.simibubi.create.content.trains.schedule.condition;
+
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.Train;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
+
+public class IdleCargoCondition extends TimedWaitCondition {
+	public IdleCargoCondition(Identifier id) {
+		super(id);
+	}
+
+	@Override
+	public boolean tickCompletion(Level level, Train train, CompoundTag context) {
+		int idleTime = Integer.MAX_VALUE;
+		for (Carriage carriage : train.carriages) {
+			idleTime = Math.min(idleTime, carriage.storage.getTicksSinceLastExchange());
+		}
+		context.putInt("Time", idleTime);
+		requestDisplayIfNecessary(context, idleTime);
+		return idleTime > totalWaitTicks();
+	}
+}

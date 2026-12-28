@@ -1,0 +1,83 @@
+package com.simibubi.create.content.equipment.armor;
+
+import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.content.equipment.armor.BacktankBlock;
+import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
+import com.simibubi.create.content.kinetics.base.RotatingInstance;
+import com.simibubi.create.content.kinetics.base.RotatingPivotInstance;
+import com.simibubi.create.foundation.render.AllInstanceTypes;
+
+import dev.engine_room.flywheel.api.instance.Instance;
+import dev.engine_room.flywheel.api.instance.InstancerProvider;
+import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+
+public class BacktankVisual extends KineticBlockEntityVisual<BacktankBlockEntity> implements SimpleTickableVisual {
+	protected static final float COG_SPEED_MULTIPLIER = 5;
+	protected final RotatingInstance rotatingModel;
+	protected final RotatingPivotInstance cogs;
+
+	public BacktankVisual(VisualizationContext context, BacktankBlockEntity blockEntity, float partialTick) {
+		super(context, blockEntity, partialTick);
+		InstancerProvider instancerProvider = instancerProvider();
+		float speed = blockEntity.getSpeed();
+		BlockPos visualPos = getVisualPosition();
+		rotatingModel = instancerProvider.instancer(
+				AllInstanceTypes.ROTATING,
+				Models.chunkPartial(BacktankRenderer.getShaftModel(blockEntity.getBlockState()))
+			).createInstance().setRotationAxis(Direction.UP.step())
+			.setRotationalSpeed(speed * RotatingInstance.SPEED_MULTIPLIER)
+			.setRotationOffset(rotationOffset(blockState, Axis.Y, pos)).setPosition(visualPos);
+		rotatingModel.setChanged();
+		cogs = instancerProvider.instancer(
+			AllInstanceTypes.ROTATING_PIVOT,
+			Models.chunkPartial(BacktankRenderer.getCogsModel(blockState))
+		).createInstance();
+		Direction facing = blockState.getValue(BacktankBlock.HORIZONTAL_FACING);
+		switch (facing) {
+			case NORTH -> cogs.pivot(-0.5f, -0.09375f, 0.1875f);
+			case SOUTH -> cogs.pivot(-0.5f, -0.09375f, -0.1875f);
+			case EAST -> cogs.pivot(-0.1875f, -0.09375f, -0.5f);
+			case WEST -> cogs.pivot(0.1875f, -0.09375f, -0.5f);
+		}
+		cogs.rotateToFace(Direction.NORTH, facing).setRotationAxis(facing.getClockWise().step())
+			.setRotationalSpeed(speed * COG_SPEED_MULTIPLIER).setPosition(visualPos).setChanged();
+	}
+
+	@Override
+	public void update(float pt) {
+		float speed = blockEntity.getSpeed();
+		rotatingModel.setRotationalSpeed(speed * RotatingInstance.SPEED_MULTIPLIER).setChanged();
+		cogs.setRotationalSpeed(speed * COG_SPEED_MULTIPLIER).setChanged();
+	}
+
+	@Override
+	public void tick(Context context) {
+		applyOverstressEffect(blockEntity, rotatingModel);
+	}
+
+	@Override
+	public void updateLight(float partialTick) {
+		relight(rotatingModel, cogs);
+	}
+
+	@Override
+	protected void _delete() {
+		rotatingModel.delete();
+		cogs.delete();
+	}
+
+	@Override
+	public void collectCrumblingInstances(Consumer<@Nullable Instance> consumer) {
+		consumer.accept(rotatingModel);
+		consumer.accept(cogs);
+	}
+}

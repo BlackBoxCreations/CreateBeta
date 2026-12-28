@@ -1,0 +1,42 @@
+package dev.engine_room.flywheel.backend.compile;
+
+import static dev.engine_room.flywheel.impl.Flywheel.MOD_ID;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import dev.engine_room.flywheel.backend.glsl.ShaderSources;
+import dev.engine_room.flywheel.backend.glsl.SourceComponent;
+import dev.engine_room.flywheel.lib.util.ResourceUtil;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+public final class FlwPrograms {
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID + "/backend/shaders");
+
+	private static final Identifier COMPONENTS_HEADER_FRAG = ResourceUtil.rl("internal/components_header.frag");
+
+	public static ShaderSources SOURCES;
+
+	private FlwPrograms() {
+	}
+
+	static void reload(ResourceManager resourceManager) {
+		InstancingPrograms.setInstance(null);
+		IndirectPrograms.setInstance(null);
+
+		var sources = new ShaderSources(resourceManager);
+		SOURCES = sources;
+		PipelineCompiler.deleteAll();
+
+		var fragmentComponentsHeader = sources.get(COMPONENTS_HEADER_FRAG);
+
+		List<SourceComponent> vertexComponents = List.of();
+		List<SourceComponent> fragmentComponents = List.of(fragmentComponentsHeader);
+
+		InstancingPrograms.reload(sources, vertexComponents, fragmentComponents);
+		IndirectPrograms.reload(sources, vertexComponents, fragmentComponents);
+	}
+}

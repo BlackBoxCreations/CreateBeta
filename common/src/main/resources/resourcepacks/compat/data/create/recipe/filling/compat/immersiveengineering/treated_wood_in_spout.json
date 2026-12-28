@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "immersiveengineering"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "create:filling",
+  "ingredient": "#minecraft:planks",
+  "fluid_ingredient": {
+    "type": "fluid_tag",
+    "amount": 10125,
+    "fluid_tag": "#c:creosote"
+  },
+  "result": {
+    "id": "immersiveengineering:treated_wood_horizontal"
+  }
+}

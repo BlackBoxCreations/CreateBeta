@@ -1,0 +1,66 @@
+modLoader = "javafml"
+loaderVersion = "${neoforge_loader_version_range}"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/BlackBoxCreations/CreateBeta/issues"
+
+[[mods]]
+modId = "create"
+version = "${version}"
+displayName = "${mod_name}"
+displayURL = "https://github.com/BlackBoxCreations/CreateBeta"
+authors = "ZurrTum, BlackBoxCreations"
+credits = "Create by the Creators of Create, Create Fly by ZurrTum, Flywheel by Engine Room, Ponder by the Creators of Create"
+description = '''
+Create for Fabric and NeoForge on Minecraft 26.3, built on Create Fly.
+'''
+iconFile = "assets/pack.png"
+
+[[mods]]
+modId = "flywheel"
+version = "${flywheel_version}"
+displayName = "Flywheel (bundled with Create Beta)"
+description = '''
+Flywheel as ported and shipped inside Create Beta. A separate Flywheel jar must not be installed alongside.
+'''
+
+[[mods]]
+modId = "vanillin"
+version = "${flywheel_version}"
+displayName = "Vanillin (bundled with Create Beta)"
+description = '''
+Vanillin as ported and shipped inside Create Beta. A separate Vanillin jar must not be installed alongside.
+'''
+
+[[mods]]
+modId = "ponder"
+version = "${ponder_version}"
+displayName = "Ponder (bundled with Create Beta)"
+description = '''
+Ponder and Catnip as ported and shipped inside Create Beta. A separate Ponder jar must not be installed alongside.
+'''
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "create.mixins.json"
+
+[[mixins]]
+config = "create.client.mixins.json"
+
+[[mixins]]
+config = "create.neoforge.mixins.json"
+
+[[dependencies.create]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.create]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "netherexp"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "netherexp"
+    }
+  ],
+  "type": "create:cutting",
+  "ingredient": "netherexp:cerebrage_claret_hyphae",
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "netherexp:stripped_claret_hyphae"
+    }
+  ]
+}

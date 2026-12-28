@@ -1,0 +1,70 @@
+package com.simibubi.create.api.stress;
+
+import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.registry.SimpleRegistry;
+
+import net.minecraft.world.level.block.Block;
+
+public class BlockStressValues {
+	/**
+	 * Registry for suppliers of stress impacts. Determine the base impact at 1 RPM.
+	 */
+	public static final SimpleRegistry<Block, DoubleSupplier> IMPACTS = SimpleRegistry.create();
+	/**
+	 * Registry for suppliers of stress capacities. Determine the base capacity at 1 RPM.
+	 */
+	public static final SimpleRegistry<Block, DoubleSupplier> CAPACITIES = SimpleRegistry.create();
+	/**
+	 * Registry for generator RPM values. This is only used for tooltips; actual functionality is determined by the block.
+	 */
+	public static final SimpleRegistry<Block, GeneratedRpm> RPM = SimpleRegistry.create();
+
+	public static double getImpact(Block block) {
+		DoubleSupplier supplier = IMPACTS.get(block);
+		return supplier == null ? 0 : supplier.getAsDouble();
+	}
+
+	public static double getCapacity(Block block) {
+		DoubleSupplier supplier = CAPACITIES.get(block);
+		return supplier == null ? 0 : supplier.getAsDouble();
+	}
+
+	public static void setGeneratorSpeed(Block block, int value) {
+		RPM.register(block, new GeneratedRpm(value, false));
+	}
+
+	/**
+	 * Shortcut for when a generator always generates the same RPM.
+	 */
+	public static <T extends Block> Consumer<T> setGeneratorSpeed(int value) {
+		return block -> setGeneratorSpeed(block, value);
+	}
+
+	/**
+	 * Utility for Registrate. Registers the given RPM generation info to blocks passed to the returned consumer.
+	 */
+	public static void setGeneratorSpeed(Block block, int value, boolean mayGenerateLess) {
+		RPM.register(block, new GeneratedRpm(value, mayGenerateLess));
+	}
+
+	public record GeneratedRpm(int value, boolean mayGenerateLess) {
+	}
+
+	private BlockStressValues() {
+		throw new AssertionError("This class should not be instantiated");
+	}
+
+	public static void register() {
+		setGeneratorSpeed(AllBlocks.LARGE_WATER_WHEEL.get(), 4);
+		setGeneratorSpeed(AllBlocks.WATER_WHEEL.get(), 8);
+		setGeneratorSpeed(AllBlocks.WINDMILL_BEARING.get(), 16, true);
+		setGeneratorSpeed(AllBlocks.HAND_CRANK.get(), 32);
+		setGeneratorSpeed(AllBlocks.COPPER_VALVE_HANDLE.get(), 32);
+		AllBlocks.VALVE_HANDLE.forEach(setGeneratorSpeed(32));
+		setGeneratorSpeed(AllBlocks.STEAM_ENGINE.get(), 64, true);
+		setGeneratorSpeed(AllBlocks.CREATIVE_MOTOR.get(), 256, true);
+	}
+}

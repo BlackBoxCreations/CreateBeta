@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "oreganized"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "oreganized"
+    }
+  ],
+  "type": "create:splashing",
+  "ingredient": "create:crushed_raw_lead",
+  "results": [
+    {
+      "count": 9,
+      "id": "oreganized:lead_nugget"
+    }
+  ]
+}

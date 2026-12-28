@@ -1,0 +1,35 @@
+package com.simibubi.create.foundation.gui.render;
+
+import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.world.level.block.state.BlockState;
+
+public record ManualBlockRenderState(Matrix3x2f pose, BlockState state, int x0, int y0,
+									 ScreenRectangle bounds) implements PictureInPictureRenderState {
+	public ManualBlockRenderState(Matrix3x2f pose, BlockState block, int x, int y) {
+		this(pose, block, x, y, new ScreenRectangle(x, y, 27, 27).transformMaxBounds(pose));
+	}
+
+	@Override
+	public int x1() {
+		return x0 + 27;
+	}
+
+	@Override
+	public int y1() {
+		return y0 + 27;
+	}
+
+	@Override
+	public float scale() {
+		return 20;
+	}
+
+	@Override
+	public @Nullable ScreenRectangle scissorArea() {
+		return null;
+	}
+}
