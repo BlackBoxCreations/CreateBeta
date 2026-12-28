@@ -1,0 +1,13 @@
+package com.simibubi.create.foundation.block.render;
+
+import java.util.Set;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+
+public interface MultiPosDestructionHandler {
+	@Nullable Set<BlockPos> getExtraPositions(ClientLevel level, BlockPos pos, BlockState blockState, int progress);
+}

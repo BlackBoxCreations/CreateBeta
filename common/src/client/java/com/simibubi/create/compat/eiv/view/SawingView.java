@@ -1,0 +1,69 @@
+package com.simibubi.create.compat.eiv.view;
+
+import java.util.List;
+
+import org.joml.Matrix3x2f;
+
+import com.simibubi.create.compat.eiv.CreateView;
+import com.simibubi.create.compat.eiv.EivClientPlugin;
+import com.simibubi.create.compat.eiv.display.SawingDisplay;
+import com.simibubi.create.foundation.gui.AllGuiTextures;
+import com.simibubi.create.foundation.gui.render.SawRenderState;
+
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu.SlotDefinition;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewScreen;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+public class SawingView extends CreateView {
+	private final SlotContent result;
+	private final SlotContent ingredient;
+
+	public SawingView(SawingDisplay display) {
+		result = SlotContent.of(display.result);
+		ingredient = SlotContent.of(display.ingredient);
+	}
+
+	@Override
+	public IEivRecipeViewType getViewType() {
+		return EivClientPlugin.SAWING;
+	}
+
+	@Override
+	public List<SlotContent> getIngredients() {
+		return List.of(ingredient);
+	}
+
+	@Override
+	public List<SlotContent> getResults() {
+		return List.of(result);
+	}
+
+	@Override
+	public void placeSlots(SlotDefinition slotDefinition) {
+		slotDefinition.addItemSlot(0, 44, 1);
+		slotDefinition.addItemSlot(1, 118, 44);
+	}
+
+	@Override
+	public void bindSlots(RecipeViewMenu.SlotFillContext slotFillContext) {
+		slotFillContext.bindOptionalSlot(0, ingredient, SLOT);
+		slotFillContext.bindOptionalSlot(1, result, SLOT);
+	}
+
+	@Override
+	public void renderRecipe(
+		RecipeViewScreen screen,
+		RecipePosition position,
+		GuiGraphicsExtractor context,
+		int mouseX,
+		int mouseY,
+		float partialTicks
+	) {
+		AllGuiTextures.JEI_DOWN_ARROW.render(context, 70, 2);
+		AllGuiTextures.JEI_SHADOW.render(context, 55, 51);
+		context.guiRenderState.addPicturesInPictureState(new SawRenderState(new Matrix3x2f(context.pose()), 64, 27));
+	}
+}
