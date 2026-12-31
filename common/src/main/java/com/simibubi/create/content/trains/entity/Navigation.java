@@ -135,7 +135,7 @@ public class Navigation {
 				signalScout.position = leadingPoint.position;
 
 				double brakingDistanceNoFlicker = brakingDistance + 3 - brakingDistance % 3;
-				double scanDistance = Math.clamp(brakingDistanceNoFlicker, preDepartureLookAhead, distanceToDestination);
+				double scanDistance = Math.clamp(brakingDistanceNoFlicker, preDepartureLookAhead, Math.max(preDepartureLookAhead, distanceToDestination));
 
 				MutableDouble crossSignalDistanceTracker = new MutableDouble(-1);
 				MutableObject<@Nullable Pair<UUID, Boolean>> trackingCrossSignal = new MutableObject<>(null);
